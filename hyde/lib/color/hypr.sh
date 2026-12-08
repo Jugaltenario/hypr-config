@@ -19,22 +19,21 @@ enableWallDcol="${enableWallDcol:-0}"
 # Loads the interface variables of a hyprlang file into __NAME variables.
 # hyq's `--export env` output is not shell-safe: it does not escape `$(...)`,
 # backticks or quotes in a value, so evaluating it runs whatever a downloaded
-# theme's hypr.theme or a config.toml value contains (CWE-78). Each value is
-# queried on its own and assigned as data instead. Empty results are skipped,
-# so a variable the file does not define keeps what an earlier source set.
+# theme's hypr.theme or a config.toml value contains (CWE-78). `--export
+# vars-nul` returns the same values as NUL-separated data, so one hyq process
+# loads the whole file while every value is still assigned as data (a hyq call
+# costs ~100 ms, and querying each variable separately made every colour pass
+# take seconds). Empty results are skipped, so a variable the file does not
+# define keeps what an earlier source set.
 load_hypr_vars() {
     local file=$1 name value
-    for name in GTK_THEME COLOR_SCHEME ICON_THEME CURSOR_THEME CURSOR_SIZE \
-        FONT FONT_SIZE DOCUMENT_FONT DOCUMENT_FONT_SIZE MONOSPACE_FONT \
-        MONOSPACE_FONT_SIZE CODE_THEME; do
-        # Sizes are queried as strings too: an `[int]` hint makes hyq fail on
-        # a `$VAR = 24` variable, which would drop a size override silently.
-        value=$(hyq "$file" -Q "\$${name}[string]" 2>/dev/null)
-        # The sizes end up unquoted in the Lua ui state below, so anything but
-        # a plain integer would be written into the file as code.
+    [[ -r $file ]] || return 0
+    while IFS= read -r -d '' name && IFS= read -r -d '' value; do
+        # Sizes end up unquoted in the Lua ui state below, so anything but a
+        # plain integer would be written into the file as code.
         [[ ${name} == *_SIZE && ! ${value} =~ ^[0-9]*$ ]] && continue
         [[ -n ${value} ]] && printf -v "__$name" '%s' "${value}"
-    done
+    done < <(hyq --dump "$file" --export vars-nul 2>/dev/null)
 }
 __GTK_THEME= __COLOR_SCHEME= __ICON_THEME= __CURSOR_THEME= __CURSOR_SIZE=
 __FONT= __FONT_SIZE= __DOCUMENT_FONT= __DOCUMENT_FONT_SIZE=
@@ -49,22 +48,11 @@ load_hypr_vars "$HYDE_THEME_DIR/hypr.theme"
 hypr_state_file="${XDG_STATE_HOME:-$HOME/.local/state}/hyde/hyprland.conf"
 [[ -f ${hypr_state_file} ]] && load_hypr_vars "$hypr_state_file"
 
-# This is for older themes that do not define the above variables
-[[ -z ${__GTK_THEME} ]] && __GTK_THEME=$(get_hyprConf "GTK_THEME")
-[[ -z ${__COLOR_SCHEME} ]] && __COLOR_SCHEME=$(get_hyprConf "COLOR_SCHEME")
-[[ -z ${__ICON_THEME} ]] && __ICON_THEME=$(get_hyprConf "ICON_THEME")
-[[ -z ${__CURSOR_THEME} ]] && __CURSOR_THEME=$(get_hyprConf "CURSOR_THEME")
-[[ -z ${__CURSOR_SIZE} ]] && __CURSOR_SIZE=$(get_hyprConf "CURSOR_SIZE[int]")
-[[ -z ${__FONT} ]] && __FONT=$(get_hyprConf "FONT")
-[[ -z ${__FONT_SIZE} ]] && __FONT_SIZE=$(get_hyprConf "FONT_SIZE[int]")
-[[ -z ${__DOCUMENT_FONT} ]] && __DOCUMENT_FONT=$(get_hyprConf "DOCUMENT_FONT")
-[[ -z ${__DOCUMENT_FONT_SIZE} ]] && __DOCUMENT_FONT_SIZE=$(get_hyprConf "DOCUMENT_FONT_SIZE[int]")
-[[ -z ${__MONOSPACE_FONT} ]] && __MONOSPACE_FONT=$(get_hyprConf "MONOSPACE_FONT")
-[[ -z ${__MONOSPACE_FONT_SIZE} ]] && __MONOSPACE_FONT_SIZE=$(get_hyprConf "MONOSPACE_FONT_SIZE[int]")
-[[ -z ${__CODE_THEME} ]] && __CODE_THEME=$(get_hyprConf "CODE_THEME")
-
 # get_hyprConf returns an empty string when neither the theme nor the user
-# state defines a value; restore the env-theme defaults sourced above.
+# state defines a value; restore the env-theme defaults sourced above. Calling
+# get_hyprConf for every unset variable here cost two hyq processes (~200 ms)
+# each and only ever fell through to these same defaults, since hyde.conf is
+# not installed, so the defaults are applied directly.
 [[ -z ${__GTK_THEME} ]] && __GTK_THEME="${GTK_THEME}"
 [[ -z ${__COLOR_SCHEME} ]] && __COLOR_SCHEME="${COLOR_SCHEME}"
 [[ -z ${__ICON_THEME} ]] && __ICON_THEME="${ICON_THEME}"
@@ -76,9 +64,10 @@ hypr_state_file="${XDG_STATE_HOME:-$HOME/.local/state}/hyde/hyprland.conf"
 [[ -z ${__DOCUMENT_FONT_SIZE} ]] && __DOCUMENT_FONT_SIZE="${DOCUMENT_FONT_SIZE}"
 [[ -z ${__MONOSPACE_FONT} ]] && __MONOSPACE_FONT="${MONOSPACE_FONT}"
 [[ -z ${__MONOSPACE_FONT_SIZE} ]] && __MONOSPACE_FONT_SIZE="${MONOSPACE_FONT_SIZE}"
+[[ -z ${__CODE_THEME} ]] && __CODE_THEME="Wallbash"
 
-# get_hyprConf above falls back to the raw file text, so a size can still be
-# anything here, and the ui state writes sizes unquoted: drop non-integers.
+# A size can still be anything here, and the ui state writes sizes unquoted:
+# drop non-integers.
 for _size in __CURSOR_SIZE __FONT_SIZE __DOCUMENT_FONT_SIZE __MONOSPACE_FONT_SIZE; do
     [[ ${!_size} =~ ^[0-9]*$ ]] || printf -v "$_size" ''
 done

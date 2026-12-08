@@ -256,18 +256,20 @@ you are logged into a working session.
 3. Copy the helper-layer overrides and theme scripts:
 
    ```bash
-   mkdir -p ~/.local/bin ~/.local/lib/hyde/color \
+   mkdir -p ~/.local/bin ~/.local/lib/hyde/color ~/.local/lib/hyde/wallpaper \
      ~/.config/hyde/scripts ~/.local/share/hyde ~/.local/state/hyde
 
-   cp hyde/bin/hyq ~/.local/bin/hyq
+   cp hyde/bin/hyq hyde/bin/ghostty-launch ~/.local/bin/
    cp hyde/lib/*.py hyde/lib/*.sh ~/.local/lib/hyde/
    cp hyde/lib/color/* ~/.local/lib/hyde/color/
+   cp hyde/lib/wallpaper/* ~/.local/lib/hyde/wallpaper/
    cp hyde/config.toml ~/.config/hyde/config.toml
    cp hyde/scripts/*.sh ~/.config/hyde/scripts/
    cp hyde/share/env-theme ~/.local/share/hyde/env-theme
    cp hyde/state/staterc.example ~/.local/state/hyde/staterc
 
-   chmod +x ~/.local/bin/hyq ~/.config/hyde/scripts/*.sh
+   chmod +x ~/.local/bin/hyq ~/.local/bin/ghostty-launch \
+     ~/.config/hyde/scripts/*.sh
    ```
 
 4. Replace the old home path in the copied files:

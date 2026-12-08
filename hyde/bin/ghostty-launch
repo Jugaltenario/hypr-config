@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Start Ghostty quickly. A cold `ghostty` launch spends ~650 ms creating a new
+# process and GTK window; asking the already-running instance for a window
+# costs about half that. Fall back to a normal launch when no instance is
+# running (or the IPC request fails).
+if pgrep -u "$(id -u)" -x ghostty >/dev/null 2>&1; then
+    ghostty +new-window "$@" && exit 0
+fi
+exec ghostty "$@"

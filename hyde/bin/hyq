@@ -8,8 +8,12 @@ subset HyDE actually needs:
   hyq -s --query '$VAR' <file>    print a theme variable (sanitized)
   hyq --dump <file> --schema <s> --export lua
   hyq --dump <file> --schema <s> --export nested-json
+  hyq --dump <file> --export vars-nul
 
-Only keys present in the schema are exported, matching hyprquery's behaviour.
+`--export vars-nul` writes every `$VAR = value` pair as
+`NAME\\0VALUE\\0`, skipping names that are not valid shell identifiers. It
+lets a caller read all theme variables with a single process instead of
+spawning hyq once per variable.
 """
 from __future__ import annotations
 
@@ -22,6 +26,7 @@ BOOL_FALSE = {"no", "off", "false", "0", "disable", "disabled"}
 NUM_RE = re.compile(r"^-?\d+$")
 FLOAT_RE = re.compile(r"^-?\d*\.\d+$")
 ANGLE_RE = re.compile(r"^(-?\d+(?:\.\d+)?)(?:deg)?$")
+IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
 def strip_comment(line: str) -> str:
@@ -205,7 +210,25 @@ def nest(flat: list[tuple[str, object]]) -> dict:
     return root
 
 
+def dump_vars_nul(path: str) -> int:
+    """Emit `NAME\\0VALUE\\0` pairs so a shell can read all vars in one call."""
+    theme = Theme(path)
+    out = sys.stdout.buffer
+    for name, value in theme.vars.items():
+        # A `$NAME =` line can contain anything; only expose names the shell
+        # can assign to, and never let an embedded NUL split a record.
+        if not IDENT_RE.match(name):
+            continue
+        out.write(name.encode("utf-8", "surrogateescape"))
+        out.write(b"\0")
+        out.write(value.replace("\0", "").encode("utf-8", "surrogateescape"))
+        out.write(b"\0")
+    return 0
+
+
 def dump(path: str, schema_path: str | None, export: str) -> int:
+    if export == "vars-nul":
+        return dump_vars_nul(path)
     theme = Theme(path)
     schema = load_schema(schema_path)
     entries: list[tuple[str, object]] = []

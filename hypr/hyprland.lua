@@ -56,6 +56,7 @@ hl.monitor({
 
 -- Set programs that you use
 local terminal    = "ghostty"
+local terminalLaunch = (os.getenv("HOME") or "") .. "/.local/bin/ghostty-launch"
 local fileManager = "nautilus"
 local menu        = "hyde-shell rofilaunch"
 
@@ -377,7 +378,7 @@ end
 
 
 -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
-hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal), { description = "[Launcher|Apps] terminal emulator" })
+hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminalLaunch), { description = "[Launcher|Apps] terminal emulator" })
 local closeWindowBind = hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "[Window Management] close focused window" })
 -- closeWindowBind:set_enabled(false)
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"), { description = "[Window Management] exit hyprland session" })

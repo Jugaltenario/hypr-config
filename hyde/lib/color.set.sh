@@ -44,12 +44,15 @@ load_dconf_kdeglobals() {
         toml_write "$XDG_CONFIG_HOME/Kvantum/wallbash/wallbash.kvconfig" '%General' 'reduce_menu_opacity' 0
     fi
     # dconf.lua needs the Lua lgi binding. Fall back to the PyGObject version
-    # (python-gobject) when lgi is not installed.
+    # (python-gobject) when lgi is not installed. Applying the UI state costs
+    # ~0.5 s (interpreter + Gio startup) and feeds nothing in the template
+    # render below, so run it in the background and collect it at the end.
     if lua -e 'require("lgi")' &>/dev/null; then
-        lua "$LIB_DIR/hyde/color/dconf.lua"
+        lua "$LIB_DIR/hyde/color/dconf.lua" &
     else
-        python3 "$LIB_DIR/hyde/color/dconf.py"
+        python3 "$LIB_DIR/hyde/color/dconf.py" &
     fi
+    dconf_pid=$!
     [[ -n $HYPRLAND_INSTANCE_SIGNATURE ]] && lua "$LIB_DIR/hyde/shaders.lua" --reload
 }
 create_wallbash_substitutions() {
@@ -286,4 +289,9 @@ find -H "${wallbashDirs[@]}" \( -type f -o -type l \) -path "*/always*" -name "*
 if [ "$render_failures" -ne 0 ]; then
     print_log -sec "wallbash" -err "render" "one or more templates failed, the colour state is incomplete"
     exit 1
+fi
+# Collect the background gsettings apply started in load_dconf_kdeglobals. It
+# overlapped the render above, so only the slower of the two is paid for.
+if [[ -n ${dconf_pid:-} ]]; then
+    wait "$dconf_pid" || print_log -sec "wallbash" -warn "dconf" "could not apply the UI state to gsettings"
 fi
