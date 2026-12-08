@@ -17,9 +17,12 @@ scripts before running them, and back up your existing config first.
 ## What you get
 
 - **Window management** — Hyprland Lua config with dwindle and scrolling
-  layouts, workspaces, scratchpad, rules, animations and media keys.
+  layouts, workspaces, scratchpad, rules, animations and media keys, plus a
+  vertical workspace stack (`SUPER + Page Up/Down`) and a fullscreen workspace
+  overview (`SUPER + O`) with live window previews.
 - **Waybar** — the mechabar layout: workspaces, window title, media, CPU, RAM,
-  disk, network, Bluetooth, volume, brightness, battery, clock and tray.
+  disk, network, Bluetooth, volume, brightness, battery, clock and tray, with a
+  CachyOS mark and a HyDE animation-profile switcher in the centre.
 - **Ghostty** — terminal config with padding, blur and a generated theme.
 - **rofi** — application launcher, window switcher, clipboard and searchable
   keybinding overlay, with Brave as the default browser.

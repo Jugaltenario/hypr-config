@@ -194,9 +194,11 @@ hl.animation({ leaf = "layersIn",      enabled = true,  speed = 4,    bezier = "
 hl.animation({ leaf = "layersOut",     enabled = true,  speed = 1.5,  bezier = "linear",       style = "fade" })
 hl.animation({ leaf = "fadeLayersIn",  enabled = true,  speed = 1.79, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeLayersOut", enabled = true,  speed = 1.39, bezier = "almostLinear" })
-hl.animation({ leaf = "workspaces",    enabled = true,  speed = 5,    spring = "bouncy",       style = "slide" })
-hl.animation({ leaf = "workspacesIn",  enabled = true,  speed = 5,    spring = "bouncy",       style = "slide" })
-hl.animation({ leaf = "workspacesOut", enabled = true,  speed = 5,    spring = "bouncy",       style = "slide" })
+-- Vertical workspace transitions (Niri-style). Navigation is bound to
+-- Super+Up/Down below; see hypr/scripts/animations-menu for the bar control.
+hl.animation({ leaf = "workspaces",    enabled = true,  speed = 4,    bezier = "easeOutQuint", style = "slidevert" })
+hl.animation({ leaf = "workspacesIn",  enabled = true,  speed = 4,    bezier = "easeOutQuint", style = "slidevert" })
+hl.animation({ leaf = "workspacesOut", enabled = true,  speed = 4,    bezier = "easeOutQuint", style = "slidevert" })
 hl.animation({ leaf = "zoomFactor",    enabled = true,  speed = 7,    bezier = "quick" })
 
 -- Ref https://wiki.hypr.land/configuring/core/rules/workspace-rules/
@@ -392,6 +394,18 @@ hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { locked = true, description 
 hl.bind(mainMod .. " + ALT + Up", hl.dsp.exec_cmd("hyde-shell theme.switch -n"), { description = "[Theming and Wallpaper] next theme" })
 hl.bind(mainMod .. " + ALT + Down", hl.dsp.exec_cmd("hyde-shell theme.switch -p"), { description = "[Theming and Wallpaper] previous theme" })
 
+-- Niri-style vertical workspace stack. r+1 creates the next workspace when
+-- we are at the bottom, r-1 clamps at the first one. Super+Up/Down stay on
+-- directional focus (see below), so use Page Up/Down for the workspace stack.
+hl.bind(mainMod .. " + Page_Up", hl.dsp.focus({ workspace = "r-1" }),
+    { description = "[Workspaces|Navigation] workspace above" })
+hl.bind(mainMod .. " + Page_Down", hl.dsp.focus({ workspace = "r+1" }),
+    { description = "[Workspaces|Navigation] workspace below" })
+
+-- Fullscreen workspace overview with live previews (GTK4 layer shell).
+hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("~/.config/hypr/scripts/hypr-overview toggle"),
+    { description = "[Workspaces|Navigation] workspace overview" })
+
 -- Switch between dwindle and scrolling layouts.
 hl.bind(mainMod .. " + L", toggleLayout, { description = "[Layout Management] toggle dwindle/scrolling" })
 
@@ -560,6 +574,16 @@ hl.layer_rule({
     animation    = "popin 90%",
 })
 
+-- Blur the desktop behind the workspace overview. The overlay fades itself in
+-- from GTK, so the compositor should not add its own layer animation.
+hl.layer_rule({
+    name         = "overview-frost",
+    match        = { namespace = "^hypr-overview$" },
+    blur         = true,
+    ignore_alpha = 0.2,
+    no_anim      = true,
+})
+
 -- Hyprland-run windowrule
 hl.window_rule({
     name  = "move-hyprland-run",
@@ -574,3 +598,18 @@ hl.window_rule({
 
 -- HyprMod managed settings
 require("hyprland-gui")
+
+-- HyDE animation profile selected from the Waybar animation control.
+-- hypr/scripts/animations-menu writes this file and reloads Hyprland; loading
+-- it last lets the profile override the default animation block above.
+do
+    local profile = (os.getenv("HOME") or "") .. "/.config/hypr/animations.lua"
+    local handle = io.open(profile, "r")
+    if handle then
+        handle:close()
+        local ok, err = pcall(dofile, profile)
+        if not ok then
+            print("hyprland: failed to load animation profile: " .. tostring(err))
+        end
+    end
+end

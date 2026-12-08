@@ -1,7 +1,7 @@
 {
   "title": "Hyprland Keybindings",
-  "eyebrow": "LIVE HYPRCTL BINDS · HYPRLAND 0.57.0 · 2026-11-04",
-  "subtitle": "Every active shortcut (177 binds). Hold Super, then press the keys shown. Generated from the running Hyprland config.",
+  "eyebrow": "LIVE HYPRCTL BINDS · HYPRLAND 0.57.1 · 2026-12-08",
+  "subtitle": "Every active shortcut (180 binds). Hold Super, then press the keys shown. Generated from the running Hyprland config.",
   "footer": "~/.config/hypr/keybindings.json · regenerate with gen-all-keybinds.py",
   "categories": [
     {
@@ -714,9 +714,30 @@
             "S"
           ],
           "desc": "move focused window silently to scratchpad"
+        },
+        {
+          "keys": [
+            "Super",
+            "Page_Up"
+          ],
+          "desc": "workspace above"
+        },
+        {
+          "keys": [
+            "Super",
+            "Page_Down"
+          ],
+          "desc": "workspace below"
+        },
+        {
+          "keys": [
+            "Super",
+            "O"
+          ],
+          "desc": "workspace overview"
         }
       ],
-      "count": 4
+      "count": 7
     },
     {
       "id": "workspaces-move-window-to-workspace-1",

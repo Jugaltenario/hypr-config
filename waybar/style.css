@@ -112,11 +112,30 @@ menu separator {
 	color: @critical;
 }
 
+/* CachyOS marks. Waybar 0.15's image module hangs on any valid image path,
+   so the logo is painted as a CSS background on a custom module instead. */
 #custom-distro {
-	font-size: 18.75px;
-	padding: 0 10px 0 5px;
+	min-width: 18px;
+	min-height: 18px;
+	padding: 0 8px 0 4px;
+	background-color: @accent;
+	background-image: url("assets/cachyos.png");
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: 18px 18px;
+}
+
+#custom-animations {
+	padding: 0 12px 0 3px;
+	font-size: 11.5px;
+	font-weight: 600;
 	background-color: @accent;
 	color: @bg_0;
+	border-left: 1px solid rgba(0, 0, 0, 0.18);
+}
+#custom-animations:hover {
+	background-color: @bg_alt;
+	color: @fg_alt;
 }
 
 #idle_inhibitor {
