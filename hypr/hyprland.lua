@@ -352,6 +352,10 @@ if hl.plugin.scrolloverview then
         hl.bind("down",   hl.plugin.scrolloverview.navigate("down"))
         hl.bind("escape", hl.plugin.scrolloverview.overview("off"))
     end)
+
+    -- Four-finger vertical swipe opens the overview and swiping back closes it.
+    -- This complements the four-finger horizontal workspace swipe above.
+    hl.plugin.scrolloverview.gesture({ fingers = 4, direction = "vertical" })
 end
 
 

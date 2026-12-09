@@ -315,6 +315,8 @@ you are logged into a working session.
 - `SUPER + Space` — application launcher
 - `SUPER + O` — Niri-style overview: arrows to navigate, drag a window onto
   another to swap, drag it to a workspace to move it, right-click to close
+- four-finger vertical swipe — open the overview (swipe down to close); the
+  four-finger horizontal swipe still switches workspaces
 - `SUPER + Shift + T` — theme picker
 - `SUPER + Alt + Up/Down` — next/previous theme
 - `SUPER + /` — searchable keybinding overlay
