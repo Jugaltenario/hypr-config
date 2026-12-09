@@ -18,11 +18,12 @@ scripts before running them, and back up your existing config first.
 
 - **Window management** — Hyprland Lua config with dwindle and scrolling
   layouts, workspaces, scratchpad, rules, animations and media keys, plus a
-  vertical workspace stack (`SUPER + Page Up/Down`) and a fullscreen workspace
-  overview (`SUPER + O`) with live window previews.
+  vertical workspace stack (`SUPER + Page Up/Down`) and a Niri-style overview
+  (`SUPER + O`) with live windows, drag between workspaces and drag to reorder.
 - **Waybar** — the mechabar layout: workspaces, window title, media, CPU, RAM,
-  disk, network, Bluetooth, volume, brightness, battery, clock and tray, with a
-  CachyOS mark and a HyDE animation-profile switcher in the centre.
+  disk, network, Bluetooth, volume, brightness, battery, clock and tray. The
+  CachyOS mark opens the HyDE animation-profile switcher (left click for the
+  menu, right click for the next profile, scroll to cycle).
 - **Ghostty** — terminal config with padding, blur and a generated theme.
 - **rofi** — application launcher, window switcher, clipboard and searchable
   keybinding overlay, with Brave as the default browser.
@@ -296,7 +297,14 @@ you are logged into a working session.
    hyde-shell theme.switch -s "Catppuccin Mocha"
    ```
 
-7. Log out and start a new Hyprland session. If you use a display manager,
+7. Build the Niri-style overview plugin (no root or hyprpm needed). Re-run this
+   after every Hyprland upgrade so it is rebuilt against the new headers:
+
+   ```bash
+   ~/.config/hypr/scripts/install-scrolloverview
+   ```
+
+8. Log out and start a new Hyprland session. If you use a display manager,
    choose Hyprland there; otherwise start it from a TTY with `Hyprland`.
 
 ## Daily use
@@ -305,6 +313,8 @@ you are logged into a working session.
 - `SUPER + B` — Brave
 - `SUPER + E` — Nautilus
 - `SUPER + Space` — application launcher
+- `SUPER + O` — Niri-style overview: arrows to navigate, drag a window onto
+  another to swap, drag it to a workspace to move it, right-click to close
 - `SUPER + Shift + T` — theme picker
 - `SUPER + Alt + Up/Down` — next/previous theme
 - `SUPER + /` — searchable keybinding overlay

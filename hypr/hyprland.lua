@@ -307,6 +307,54 @@ hl.device({
 })
 
 
+------------------
+---- PLUGINS ----
+------------------
+
+-- Niri-style overview: live window previews, vertical workspace strip, drag
+-- between workspaces, and drag-to-swap inside a workspace. Built from source
+-- by hypr/scripts/install-scrolloverview and loaded from the user lib dir, so
+-- no root or hyprpm is needed. Rebuild after each Hyprland upgrade.
+local overviewPlugin = os.getenv("HOME") .. "/.local/lib/hyprland/scrolloverview.so"
+local overviewPluginFile = io.open(overviewPlugin, "r")
+if overviewPluginFile then
+    overviewPluginFile:close()
+    hl.plugin.load(overviewPlugin)
+end
+
+-- The plugin registers its config values only once it has loaded, and loading
+-- happens just after the first parse. Guard the block so the first parse stays
+-- error-free; Hyprland reloads automatically once the plugin is in, and the
+-- second parse applies these values.
+if hl.plugin.scrolloverview then
+    hl.config({
+        plugin = {
+            scrolloverview = {
+                layout          = "vertical",
+                scale           = 0.5,
+                workspace_gap   = 100,
+                wallpaper       = 2,       -- global and per-workspace wallpapers
+                wallpaper_layer = "auto",
+                blur            = true,    -- blur only the main overview wallpaper
+                shadow          = { enabled = true, range = 50 },
+                input           = { drag_mode = 0, drag_threshold = 10 },
+            },
+        },
+    })
+
+    -- Arrow keys navigate while the overview is open. Mouse buttons are left
+    -- unbound so the plugin's built-in drag, click-select and right-click
+    -- close keep working.
+    hl.define_submap("scrolloverview", function()
+        hl.bind("left",   hl.plugin.scrolloverview.navigate("left"))
+        hl.bind("right",  hl.plugin.scrolloverview.navigate("right"))
+        hl.bind("up",     hl.plugin.scrolloverview.navigate("up"))
+        hl.bind("down",   hl.plugin.scrolloverview.navigate("down"))
+        hl.bind("escape", hl.plugin.scrolloverview.overview("off"))
+    end)
+end
+
+
 ---------------------
 ---- KEYBINDINGS ----
 ---------------------
@@ -402,9 +450,13 @@ hl.bind(mainMod .. " + Page_Up", hl.dsp.focus({ workspace = "r-1" }),
 hl.bind(mainMod .. " + Page_Down", hl.dsp.focus({ workspace = "r+1" }),
     { description = "[Workspaces|Navigation] workspace below" })
 
--- Fullscreen workspace overview with live previews (GTK4 layer shell).
-hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("~/.config/hypr/scripts/hypr-overview toggle"),
-    { description = "[Workspaces|Navigation] workspace overview" })
+-- Niri-style overview with live previews (ScrollOverview plugin). The same key
+-- closes it; submap_universal keeps the bind active inside the overview submap.
+hl.bind(mainMod .. " + O", function()
+    if hl.plugin.scrolloverview then
+        hl.plugin.scrolloverview.overview("toggle")
+    end
+end, { submap_universal = true, description = "[Workspaces|Navigation] workspace overview" })
 
 -- Switch between dwindle and scrolling layouts.
 hl.bind(mainMod .. " + L", toggleLayout, { description = "[Layout Management] toggle dwindle/scrolling" })
@@ -572,16 +624,6 @@ hl.layer_rule({
     blur_popups  = true,
     ignore_alpha = 0.2,
     animation    = "popin 90%",
-})
-
--- Blur the desktop behind the workspace overview. The overlay fades itself in
--- from GTK, so the compositor should not add its own layer animation.
-hl.layer_rule({
-    name         = "overview-frost",
-    match        = { namespace = "^hypr-overview$" },
-    blur         = true,
-    ignore_alpha = 0.2,
-    no_anim      = true,
 })
 
 -- Hyprland-run windowrule

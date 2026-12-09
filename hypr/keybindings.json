@@ -1,7 +1,7 @@
 {
   "title": "Hyprland Keybindings",
-  "eyebrow": "LIVE HYPRCTL BINDS · HYPRLAND 0.57.1 · 2026-12-08",
-  "subtitle": "Every active shortcut (180 binds). Hold Super, then press the keys shown. Generated from the running Hyprland config.",
+  "eyebrow": "LIVE HYPRCTL BINDS · HYPRLAND 0.57.1 · 2026-12-09",
+  "subtitle": "Every active shortcut (185 binds). Hold Super, then press the keys shown. Generated from the running Hyprland config.",
   "footer": "~/.config/hypr/keybindings.json · regenerate with gen-all-keybinds.py",
   "categories": [
     {
@@ -1563,6 +1563,44 @@
         }
       ],
       "count": 2
+    },
+    {
+      "id": "misc",
+      "name": "Misc",
+      "accent": "sky",
+      "binds": [
+        {
+          "keys": [
+            "←"
+          ],
+          "desc": "function: 0x560dcdf92220"
+        },
+        {
+          "keys": [
+            "→"
+          ],
+          "desc": "function: 0x560dcebd5430"
+        },
+        {
+          "keys": [
+            "↑"
+          ],
+          "desc": "function: 0x560dcce21300"
+        },
+        {
+          "keys": [
+            "↓"
+          ],
+          "desc": "function: 0x560dceb5f090"
+        },
+        {
+          "keys": [
+            "Esc"
+          ],
+          "desc": "function: 0x560dced7f8a0"
+        }
+      ],
+      "count": 5
     }
   ]
 }

@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Build and install the ScrollOverview plugin used for the Niri-style overview.
+#
+# No root and no hyprpm are required: the plugin compiles against the installed
+# Hyprland headers and lands in ~/.local/lib/hyprland, where hyprland.lua loads
+# it from. Re-run this after every Hyprland upgrade so it is rebuilt against the
+# new ABI.
+#
+# Usage:
+#   install-scrolloverview            # clone/pull, build, install, reload live
+#   install-scrolloverview --no-load  # build and install only
+set -euo pipefail
+
+REPO_URL="${SCROLLOVERVIEW_REPO:-https://github.com/yayuuu/hyprland-scroll-overview.git}"
+SRC_DIR="${SCROLLOVERVIEW_SRC:-$HOME/.local/src/hyprland-scroll-overview}"
+LIB_DIR="${SCROLLOVERVIEW_LIB:-$HOME/.local/lib/hyprland}"
+SO="$LIB_DIR/scrolloverview.so"
+
+LOAD=1
+[[ "${1:-}" == "--no-load" ]] && LOAD=0
+
+for bin in git make g++ pkg-config; do
+    command -v "$bin" >/dev/null 2>&1 || {
+        echo "error: '$bin' is required but not installed" >&2
+        exit 1
+    }
+done
+
+pkg-config --exists hyprland || {
+    echo "error: Hyprland plugin headers not found (pkg-config hyprland)" >&2
+    echo "       install the hyprland development package for your distro" >&2
+    exit 1
+}
+
+mkdir -p "$(dirname "$SRC_DIR")" "$LIB_DIR"
+
+if [[ -d "$SRC_DIR/.git" ]]; then
+    echo "==> Updating $SRC_DIR"
+    git -C "$SRC_DIR" pull --ff-only
+else
+    echo "==> Cloning $REPO_URL"
+    rm -rf "$SRC_DIR"
+    git clone --depth 1 "$REPO_URL" "$SRC_DIR"
+fi
+
+echo "==> Building against Hyprland $(pkg-config --modversion hyprland)"
+make -C "$SRC_DIR"
+
+# Replace atomically: overwriting a mapped .so in place can crash the running
+# compositor, so stage the new build and rename it over the old one.
+install -m 0755 "$SRC_DIR/scrolloverview.so" "$SO.new"
+mv -f "$SO.new" "$SO"
+echo "==> Installed $SO"
+
+if ((LOAD)) && command -v hyprctl >/dev/null 2>&1 && hyprctl version >/dev/null 2>&1; then
+    echo "==> Reloading plugin in the running session"
+    hyprctl plugin unload "$SO" >/dev/null 2>&1 || true
+    hyprctl plugin load "$SO"
+    # Re-apply the Lua config so plugin options are set again after the reload.
+    hyprctl reload >/dev/null
+fi
+
+echo "==> Done. If the plugin was not reloaded live, run: hyprctl reload"
