@@ -47,7 +47,7 @@ scripts before running them, and back up your existing config first.
 ## Repository layout
 
 ```text
-hypr/          Hyprland entrypoint, Lua config, hyprlock, hyprpaper, scripts
+hypr/          Hyprland entrypoint, Lua config, hyprlock, scripts
 waybar/        mechabar layout and generated palette
 ghostty/       terminal config and generated palette
 rofi/          launcher config and themes
@@ -178,8 +178,9 @@ xdg-settings get default-web-browser
   in `~/.config/hyde/config.toml`.
 - **Theme previews are blank** — rebuild that theme's thumbnails:
   `hyde-shell wallpaper --cache theme "<theme name>"`.
-- **The wallpaper does not change** — do not start `hyprpaper` manually.
-  Check `systemctl --user status hyprpaper` instead.
+- **The wallpaper does not change** — re-apply it through HyDE:
+  `hyde-shell wallpaper --start --global`. Animated GIF/WebP wallpapers need
+  the `awww` backend (`backend = "awww"`); `hyprpaper` cannot decode them.
 - **fish reports `Unknown command: bind_M_n_history`** — the files under
   `fish/functions/` were not copied. Re-run Install step 2.
 - **The terminal font looks wrong** — install `ttf-cascadia-*-nerd`, run
@@ -202,7 +203,7 @@ Install the base layer first if `hyde-shell` is not already available.
 Core packages:
 
 ```bash
-sudo pacman -S hyprland waybar rofi swaync hyprpaper hyprlock ghostty \
+sudo pacman -S hyprland waybar rofi swaync awww hyprlock ghostty \
   nautilus fish fastfetch jq grim slurp hyprshot wl-clipboard \
   brightnessctl playerctl python python-gobject python-cairo \
   imagemagick ffmpeg parallel
@@ -345,8 +346,10 @@ Re-run it after adding or changing a bind.
 
 - `~/.config/gtk-4.0` is managed by the theme switcher after the first switch.
   Do not copy a stale `gtk-4.0` directory over it later.
-- Wallpaper changes are handled by `hyprpaper.service`. Do not launch
-  `hyprpaper` manually, or you will end up with competing instances.
+- Wallpaper changes are handled by `awww-daemon`, started on demand by
+  `hyde-shell wallpaper`. Do not launch a second wallpaper daemon, or the
+  backgrounds will compete. `awww` animates GIF/WebP wallpapers; `hyprpaper`
+  only renders static images.
 - If fish reports `Unknown command: bind_M_n_history`, the helper functions
   under `fish/functions/` were not copied. Re-run step 2.
 - The config uses `Nautilus`, `Ghostty` and `Waybar`; if you prefer different

@@ -5,7 +5,8 @@
 # Wallpaper configuration.
 [wallpaper]
 custom_paths = ["/home/jp/Pictures/Wallpaper"]
-backend = "hyprpaper"
+# awww (swww fork) renders animated GIF/WebP wallpapers; hyprpaper cannot.
+backend = "awww"
 
 # Desktop application defaults (HyDE maps [desktop.app] to hyde.config.app).
 [desktop.app]
