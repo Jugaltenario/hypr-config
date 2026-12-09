@@ -169,6 +169,7 @@ xdg-settings get default-web-browser
 | `SUPER + Space` | rofi launcher |
 | `SUPER + Shift + T` | theme picker |
 | `SUPER + /` | keybinding overlay |
+| `SUPER + N` | notification history |
 
 ### 7. If something is missing
 
@@ -326,6 +327,7 @@ you are logged into a working session.
 - `SUPER + Shift + T` — theme picker
 - `SUPER + Alt + Up/Down` — next/previous theme
 - `SUPER + /` — searchable keybinding overlay
+- `SUPER + N` — notification history (swaync control centre)
 
 The theme picker's wallpaper previews come from a thumbnail cache. If a theme
 shows a blank preview, rebuild that theme's thumbnails:

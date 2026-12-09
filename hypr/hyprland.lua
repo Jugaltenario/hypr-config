@@ -590,6 +590,12 @@ hl.bind(mainMod .. " + PRINT",
 hl.bind(mainMod .. " + SHIFT + ESCAPE",
     hl.dsp.exec_cmd("hyprlock"), { description = "[Window Management] lock session" })
 
+-- Notification history and do-not-disturb controls live in swaync's control
+-- centre. There is no Waybar notification module in this layout, so this is
+-- the shortcut for it.
+hl.bind(mainMod .. " + N",
+    hl.dsp.exec_cmd("swaync-client -t"), { description = "[Utilities] notification history" })
+
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
 --------------------------------
