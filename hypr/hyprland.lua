@@ -249,6 +249,9 @@ hl.config({
     misc = {
         force_default_wallpaper = -1,    -- Set to 0 or 1 to disable the anime mascot wallpapers
         disable_hyprland_logo   = true, -- If true disables the random hyprland logo / anime girl background. :(
+        -- The overview previews live windows; a higher redraw rate keeps them
+        -- from looking choppy on the low-power iGPU.
+        render_unfocused_fps    = 30,
     },
 })
 
@@ -287,10 +290,24 @@ hl.config({
     },
 })
 
+-- Four-finger vertical swipe switches workspaces (matches the vertical
+-- workspace animation). Horizontal three-finger swipes move window focus.
 hl.gesture({
     fingers = 4,
-    direction = "horizontal",
+    direction = "vertical",
     action = "workspace"
+})
+
+hl.gesture({
+    fingers = 3,
+    direction = "left",
+    action = function() hl.dispatch(hl.dsp.focus({ direction = "left" })) end
+})
+
+hl.gesture({
+    fingers = 3,
+    direction = "right",
+    action = function() hl.dispatch(hl.dsp.focus({ direction = "right" })) end
 })
 
 hl.config({
@@ -335,8 +352,11 @@ if hl.plugin.scrolloverview then
                 workspace_gap   = 100,
                 wallpaper       = 2,       -- global and per-workspace wallpapers
                 wallpaper_layer = "auto",
-                blur            = true,    -- blur only the main overview wallpaper
-                shadow          = { enabled = true, range = 50 },
+                -- The overview is GPU-bound on Intel UHD graphics. Blur and
+                -- per-card shadows are the costliest per-frame effects, so keep
+                -- them off to stay smooth.
+                blur            = false,
+                shadow          = { enabled = false },
                 input           = { drag_mode = 0, drag_threshold = 10 },
             },
         },
@@ -353,9 +373,9 @@ if hl.plugin.scrolloverview then
         hl.bind("escape", hl.plugin.scrolloverview.overview("off"))
     end)
 
-    -- Four-finger vertical swipe opens the overview and swiping back closes it.
-    -- This complements the four-finger horizontal workspace swipe above.
-    hl.plugin.scrolloverview.gesture({ fingers = 4, direction = "vertical" })
+    -- Three-finger vertical swipe opens the overview; swiping back closes it.
+    -- The gesture toggles on begin, so up and down share one registration.
+    hl.plugin.scrolloverview.gesture({ fingers = 3, direction = "vertical" })
 end
 
 
