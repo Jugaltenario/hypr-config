@@ -62,9 +62,18 @@ background-opacity-cells = true
 
 # Interaction
 cursor-style = block
-cursor-style-blink = true
+# Blinking pauses the cursor shader mid-glide, so keep it solid while the
+# shader is enabled.
+cursor-style-blink = false
 mouse-hide-while-typing = true
 copy-on-select = clipboard
+
+# Animated caret: glides between cells and leaves a fading trail. The shader
+# draws in the active HyDE cursor colour, so it follows theme switches.
+# Lives in ghostty/shaders/ and is loaded relative to this config file.
+custom-shader = shaders/lantern-cursor-linux.glsl
+# Only run the shader animation loop while the terminal is focused.
+custom-shader-animation = true
 
 # Colours are generated from the active HyDE theme by
 # ~/.local/lib/hyde/ghostty-sync.py and reloaded on every theme switch.

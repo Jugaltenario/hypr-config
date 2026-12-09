@@ -24,7 +24,8 @@ scripts before running them, and back up your existing config first.
   disk, network, Bluetooth, volume, brightness, battery, clock and tray. The
   CachyOS mark opens the HyDE animation-profile switcher (left click for the
   menu, right click for the next profile, scroll to cycle).
-- **Ghostty** — terminal config with padding, blur and a generated theme.
+- **Ghostty** — terminal config with padding, blur, a generated theme and an
+  animated caret (glide + trail) that works in the shell and in Neovim.
 - **rofi** — application launcher, window switcher, clipboard and searchable
   keybinding overlay, with Brave as the default browser.
 - **Nautilus** — file manager with matching GTK3/GTK4 colours.
@@ -49,7 +50,7 @@ scripts before running them, and back up your existing config first.
 ```text
 hypr/          Hyprland entrypoint, Lua config, hyprlock, scripts
 waybar/        mechabar layout and generated palette
-ghostty/       terminal config and generated palette
+ghostty/       terminal config, cursor shader and generated palette
 rofi/          launcher config and themes
 swaync/        notification daemon config
 fish/          shell config and helper functions
@@ -209,6 +210,9 @@ sudo pacman -S hyprland waybar rofi swaync awww hyprlock ghostty \
   imagemagick ffmpeg parallel
 ```
 
+Ghostty 1.4 or newer is required for the animated cursor shader; older
+versions ignore the `custom-shader` lines and keep a normal cursor.
+
 Optional extras for the full set of binds and features:
 
 ```bash
@@ -330,6 +334,37 @@ shows a blank preview, rebuild that theme's thumbnails:
 hyde-shell wallpaper --cache theme "Catppuccin Mocha"
 ```
 
+## Terminal cursor animation
+
+Ghostty 1.4 and later pass the text cursor's position to custom shaders, so the
+caret can be animated. `ghostty/shaders/lantern-cursor-linux.glsl` (MIT, from
+[AlexArrufat/ghostty-lantern-cursor](https://github.com/AlexArrufat/ghostty-lantern-cursor),
+v1.1.2) glides the cursor between cells and leaves a fading trail behind long
+jumps. Because it lives in the terminal, it covers the shell prompt and every
+TUI, including Neovim — no editor plugin is needed.
+
+The config in `ghostty/config.ghostty` is:
+
+```conf
+custom-shader = shaders/lantern-cursor-linux.glsl
+custom-shader-animation = true
+cursor-style-blink = false
+```
+
+Blinking hides the cursor and pauses the shader mid-glide, hence `false`.
+
+The shader's light and particle effects are disabled to keep it cheap on an
+integrated GPU; only the glide and trail are on. To change the feel, edit the
+settings at the top of the shader file (`SLIDE`, `TRAIL`, the durations and
+opacities, `CURSOR_ROUNDING`) and reload Ghostty (`ctrl+shift+comma`). Set
+`GLOW`, `LANTERN`, `EMBERS` or `FOCUS_FLASH` to `true` for more effects.
+
+The trail uses the active HyDE cursor colour, so theme switches recolour it
+automatically. To check the resolved path run
+`ghostty +show-config | grep custom-shader`; shader compile errors appear in
+Ghostty's log. To disable the effect, remove the `custom-shader` line and
+optionally set `cursor-style-blink = true` again.
+
 ## Keybinding PDF
 
 Generate a printable reference from the running Hyprland config:
@@ -381,3 +416,8 @@ git pull
 
 Then copy the changed files you want to keep, and re-run
 `hyde-shell theme.switch -s "<theme>"` if Waybar or Ghostty colours look stale.
+
+The Ghostty cursor shader is vendored, so updates are deliberate: replace
+`ghostty/shaders/lantern-cursor-linux.glsl` with the upstream release, then
+re-apply the local effect switches at the top of the file (`GLOW`, `LANTERN`,
+`EMBERS` and `FOCUS_FLASH` off).
