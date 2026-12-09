@@ -10,6 +10,7 @@ Reads ~/.config/hypr/keybindings.json and produces either:
 import json
 import math
 import os
+import re
 import sys
 from datetime import date
 
@@ -490,20 +491,71 @@ def key_label(bind):
     return " + ".join(KEYMAP.get(k, k) for k in bind["keys"])
 
 
+ROFI_THEME = os.path.join(HOME, ".config/rofi/theme.rasi")
+
+# Catppuccin Mocha fallback, used when HyDE has not generated theme.rasi yet.
+ROFI_FALLBACK = {
+    "main-bg": "11111b",
+    "main-fg": "cdd6f4",
+    "main-br": "b4befe",
+    "main-ex": "b4befe",
+    "select-bg": "45475a",
+    "select-fg": "b4befe",
+}
+
+
+def parse_rofi_theme(path=ROFI_THEME):
+    """Read HyDE's generated rofi palette as #RRGGBB strings.
+
+    theme.rasi is rewritten on every theme switch and may be missing on a
+    fresh install, so fall back to Catppuccin accents when it cannot be read.
+    """
+    palette = dict(ROFI_FALLBACK)
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            text = fh.read()
+    except OSError:
+        return palette
+
+    found = re.findall(r"^\s*([\w-]+):\s*#([0-9A-Fa-f]{6})", text, re.M)
+    for key, value in found:
+        if key in palette:
+            palette[key] = value.lower()
+    return palette
+
+
+def blend(fg, bg, amount):
+    """Mix #RRGGBB `fg` toward `bg` by `amount` (0..1), returning #RRGGBB."""
+    fg = fg.lstrip("#")
+    bg = bg.lstrip("#")
+    channels = []
+    for i in (0, 2, 4):
+        a = int(fg[i:i + 2], 16)
+        b = int(bg[i:i + 2], 16)
+        channels.append(round(a + (b - a) * amount))
+    return "#" + "".join(f"{c:02x}" for c in channels)
+
+
 def render_rofi(data):
+    theme = parse_rofi_theme()
+    bg = "#" + theme["main-bg"]
+    fg = "#" + theme["main-fg"]
+    accent = "#" + theme["select-fg"]
+    muted = blend(fg, bg, 0.55)
+
     rows = []
     for cat in data["categories"]:
         rows.append(
-            f"<span foreground='#{HEX['overlay0']}' weight='bold' size='small'>"
+            f"<span foreground='{muted}' weight='bold' size='small'>"
             f"▎ {escape(cat['name'].upper())}</span>"
         )
         for bind in cat["binds"]:
             keys = escape(key_label(bind))
             desc = escape(bind["desc"])
             rows.append(
-                f"<span foreground='#{HEX['lavender']}' weight='bold'>{keys}</span>"
-                f"<span foreground='#{HEX['overlay0']}'>   ·   </span>"
-                f"<span foreground='#{HEX['text']}'>{desc}</span>"
+                f"<span foreground='{accent}' weight='bold'>{keys}</span>"
+                f"<span foreground='{muted}'>   ·   </span>"
+                f"<span foreground='{fg}'>{desc}</span>"
             )
     return "\n".join(rows)
 

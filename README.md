@@ -45,6 +45,9 @@ scripts before running them, and back up your existing config first.
 
 [![Searchable keybinding overlay](assets/screenshots/keybinds.png)](assets/screenshots/keybinds.png)
 
+The overlay reads `~/.config/rofi/theme.rasi`, which HyDE rewrites on every
+theme switch, so its colours follow the active theme.
+
 ## Repository layout
 
 ```text
@@ -326,7 +329,7 @@ you are logged into a working session.
 - three-finger horizontal swipe — move focus to the window on the left/right
 - `SUPER + Shift + T` — theme picker
 - `SUPER + Alt + Up/Down` — next/previous theme
-- `SUPER + /` — searchable keybinding overlay
+- `SUPER + /` — searchable keybinding overlay (matches the active theme)
 - `SUPER + N` — notification history (swaync control centre)
 
 The theme picker's wallpaper previews come from a thumbnail cache. If a theme
