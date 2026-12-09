@@ -5,8 +5,8 @@
 // SPDX-License-Identifier: MIT
 //
 // Local copy: the light/particle effects are disabled to keep the shader
-// cheap on the integrated GPU. Only SLIDE and TRAIL are on; re-enable the
-// others below if wanted.
+// cheap on the integrated GPU. The glide and trail motion effects are on;
+// re-enable the others below if wanted.
 //
 // Install: copy this file into ~/.config/ghostty/shaders/, add
 //   custom-shader = shaders/lantern-cursor-linux.glsl
