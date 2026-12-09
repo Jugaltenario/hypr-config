@@ -352,9 +352,10 @@ if hl.plugin.scrolloverview then
                 workspace_gap   = 100,
                 wallpaper       = 2,       -- global and per-workspace wallpapers
                 wallpaper_layer = "auto",
-                -- The overview is GPU-bound on Intel UHD graphics. Blur and
-                -- per-card shadows are the costliest per-frame effects, so keep
-                -- them off to stay smooth.
+                -- The overview re-blurs its wallpaper whenever the scale or
+                -- scroll offset changes (every animation frame) and draws card
+                -- shadows per frame. Both are expensive on the low-power iGPU,
+                -- so keep them off to stay smooth.
                 blur            = false,
                 shadow          = { enabled = false },
                 input           = { drag_mode = 0, drag_threshold = 10 },
