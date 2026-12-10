@@ -486,9 +486,8 @@ end, { submap_universal = true, description = "[Workspaces|Navigation] workspace
 -- Switch between dwindle and scrolling layouts.
 hl.bind(mainMod .. " + L", toggleLayout, { description = "[Layout Management] toggle dwindle/scrolling" })
 
--- Searchable keybindings overlay (same data as the PDF).
-hl.bind(mainMod .. " + SLASH",
-    hl.dsp.exec_cmd("~/.config/hypr/scripts/show-keybinds"), { description = "[Launcher|Keybindings] keybindings overlay" })
+-- Super + / opens HyDE's native keybind hint; it is bound by the HyDE base
+-- layer, so there is no personal bind to keep in sync here.
 
 -- Vim-style window movement.
 -- Dwindle: Super+Shift+H/J/K/L moves the focused window.

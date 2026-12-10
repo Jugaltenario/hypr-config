@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build a complete keybinding reference from the live Hyprland config.
 
-Reads `hyprctl binds -j`, writes ~/.config/hypr/keybindings.json (also used by
-the Super+/ rofi overlay), then renders a PDF with the existing Cairo renderer.
+Reads `hyprctl binds -j`, writes a machine-readable copy to
+~/.config/hypr/keybindings.json, then renders a PDF with the existing Cairo
+renderer.
 
 Usage:
     gen-all-keybinds.py [output.pdf]

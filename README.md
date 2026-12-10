@@ -26,27 +26,20 @@ scripts before running them, and back up your existing config first.
   menu, right click for the next profile, scroll to cycle).
 - **Ghostty** — terminal config with padding, blur, a generated theme and an
   animated caret (glide + trail) that works in the shell and in Neovim.
-- **rofi** — application launcher, window switcher, clipboard and searchable
-  keybinding overlay, with Brave as the default browser.
+- **rofi** — application launcher, window switcher and clipboard, with Brave
+  as the default browser.
 - **Nautilus** — file manager with matching GTK3/GTK4 colours.
 - **swaync** — notification popups and control centre.
 - **Theme switching** — 12 themes that recolour Waybar, Ghostty, GTK apps,
   cursor, fonts and the wallpaper together.
 - **Keybinding reference** — a generator that turns the live Hyprland config
-  into a PDF and a searchable rofi overlay.
+  into a printable PDF.
 
 ## Screenshots
 
 | Launcher · `SUPER + Space` | Theme picker · `SUPER + Shift + T` |
 | --- | --- |
 | [![rofi application launcher](assets/screenshots/launcher.png)](assets/screenshots/launcher.png) | [![theme picker with live wallpaper thumbnails](assets/screenshots/themes.png)](assets/screenshots/themes.png) |
-
-`SUPER + /` opens the same keybinding data as a searchable overlay:
-
-[![Searchable keybinding overlay](assets/screenshots/keybinds.png)](assets/screenshots/keybinds.png)
-
-The overlay reads `~/.config/rofi/theme.rasi`, which HyDE rewrites on every
-theme switch, so its colours follow the active theme.
 
 ## Repository layout
 
@@ -171,7 +164,7 @@ xdg-settings get default-web-browser
 | `SUPER + E` | Nautilus |
 | `SUPER + Space` | rofi launcher |
 | `SUPER + Shift + T` | theme picker |
-| `SUPER + /` | keybinding overlay |
+| `SUPER + /` | HyDE keybind hint |
 | `SUPER + N` | notification history |
 
 ### 7. If something is missing
@@ -329,7 +322,7 @@ you are logged into a working session.
 - three-finger horizontal swipe — move focus to the window on the left/right
 - `SUPER + Shift + T` — theme picker
 - `SUPER + Alt + Up/Down` — next/previous theme
-- `SUPER + /` — searchable keybinding overlay (matches the active theme)
+- `SUPER + /` — HyDE's searchable keybind hint
 - `SUPER + N` — notification history (swaync control centre)
 
 The theme picker's wallpaper previews come from a thumbnail cache. If a theme
@@ -378,9 +371,9 @@ Generate a printable reference from the running Hyprland config:
 ~/.config/hypr/scripts/gen-all-keybinds.py
 ```
 
-The PDF is written to `~/Desktop/Keybindings.pdf` and
-`~/.config/hypr/keybindings.json` is refreshed for the `SUPER + /` overlay.
-Re-run it after adding or changing a bind.
+The PDF is written to `~/Desktop/Keybindings.pdf` and a machine-readable copy
+is written to `~/.config/hypr/keybindings.json`. Re-run it after adding or
+changing a bind.
 
 ## Notes
 
