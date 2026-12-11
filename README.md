@@ -234,6 +234,26 @@ entries in `~/.config/mimeapps.list`.
 These steps assume the helper layer from **From zero** step 3 is installed and
 you are logged into a working session.
 
+### Automatic install
+
+`install.sh` automates everything below, plus the package installs from
+**From zero** and the HyDE helper layer itself when it is missing:
+
+```bash
+git clone https://github.com/Jugaltenario/hypr-config.git ~/hypr-config
+cd ~/hypr-config
+bash install.sh              # --yes for unattended, --dry-run to preview
+```
+
+It backs up every file it overwrites to `~/.config-backup-<timestamp>`,
+installs the packages from the official repositories and the AUR, copies the
+configs and local overrides, replaces the `/home/jp` paths, adds the
+wallpapers, applies the theme, builds the ScrollOverview plugin and verifies
+the result. It is idempotent, so a failed run can simply be repeated. Read it
+before running it — it installs packages and changes your login shell.
+
+The manual steps below are exactly what it automates.
+
 1. Clone the repo and back up anything you already have:
 
    ```bash
