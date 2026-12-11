@@ -59,6 +59,104 @@ hyde/          helper-layer overrides and theme-switch scripts
 applications/  desktop entries
 ```
 
+## Fresh install with install.sh
+
+Use this when you are starting from a machine with nothing set up: a fresh
+Arch or CachyOS install, a TTY login and no desktop. `install.sh` installs the
+packages, the HyDE helper layer, this repository's configs and overrides, the
+wallpapers and the ScrollOverview plugin, then applies the theme.
+
+No operating system yet? Do **From zero** step 1 first, then come back here.
+The script targets Arch and CachyOS only (pacman + AUR); on any other distro it
+stops before touching packages.
+
+### 1. Get the network up
+
+Boot the installed system (not the ISO), log in at the TTY and connect:
+
+```bash
+nmtui
+```
+
+If Wi-Fi does not show up, check `ip link` and try `iwctl` (iwd) or
+`nmcli device wifi list` instead.
+
+### 2. Install what the script needs to start
+
+The script installs everything else itself, but it needs `sudo` and `git` to
+bootstrap:
+
+```bash
+sudo pacman -Syu --needed git sudo
+sudo systemctl enable --now NetworkManager
+```
+
+### 3. Clone and run
+
+```bash
+git clone https://github.com/Jugaltenario/hypr-config.git ~/hypr-config
+cd ~/hypr-config
+bash install.sh
+```
+
+Expect a long first run: it downloads packages, clones HyDE and its themes, and
+builds the C++ overview plugin. The rest of the system is not upgraded unless
+you pass `--upgrade`. The only questions come from the upstream HyDE installer
+(GPU driver, shell, theme). Every file it overwrites is first copied to
+`~/.config-backup-<timestamp>`.
+
+### 4. Log in to Hyprland
+
+Reboot, then choose Hyprland at the display manager (HyDE installs SDDM). If
+you start from a TTY instead:
+
+```bash
+Hyprland
+```
+
+The first login is when wallbash generates the colour state and the bar,
+terminal and GTK apps finally pick up the theme.
+
+### 5. Check it
+
+```bash
+hyprctl configerrors
+xdg-settings get default-web-browser
+```
+
+The first should print nothing and the second `brave-browser.desktop`. Then try
+`SUPER + Return` (Ghostty), `SUPER + B` (Brave), `SUPER + E` (Nautilus),
+`SUPER + Space` (launcher) and `SUPER + O` (overview).
+
+### 6. If the run did not finish
+
+Re-run it. The script is idempotent and takes a fresh backup every time:
+
+```bash
+cd ~/hypr-config
+bash install.sh
+```
+
+| Flag | Effect |
+| --- | --- |
+| `--dry-run` | print every step without changing anything |
+| `--yes` | non-interactive pacman/upstream defaults |
+| `--no-packages` | configs only, skip package installation |
+| `--no-hyde` | never clone or re-run the HyDE installer |
+| `--upgrade` | run `sudo pacman -Syu` first |
+| `--theme "Name"` | apply a different HyDE theme at the end |
+
+`bash install.sh --help` lists the same flags.
+
+### 7. Known gaps after the first run
+
+- `~/Pictures/Wallpaper/me.jpeg` is not in the repository, so hyprlock shows no
+  portrait until you add that image.
+- Enable the services if they are not already on:
+  `sudo systemctl enable --now NetworkManager bluetooth`.
+- Rebuild the overview plugin after every Hyprland upgrade:
+  `~/.config/hypr/scripts/install-scrolloverview`.
+
 <!-- setup-guide:start -->
 ## From zero
 
@@ -236,8 +334,9 @@ you are logged into a working session.
 
 ### Automatic install
 
-`install.sh` automates everything below, plus the package installs from
-**From zero** and the HyDE helper layer itself when it is missing:
+See **[Fresh install with install.sh](#fresh-install-with-installsh)** above for
+the bare-machine walkthrough. On an existing Arch/CachyOS setup with a working
+session, the same script performs the whole **Install** section:
 
 ```bash
 git clone https://github.com/Jugaltenario/hypr-config.git ~/hypr-config
@@ -245,12 +344,11 @@ cd ~/hypr-config
 bash install.sh              # --yes for unattended, --dry-run to preview
 ```
 
-It backs up every file it overwrites to `~/.config-backup-<timestamp>`,
-installs the packages from the official repositories and the AUR, copies the
-configs and local overrides, replaces the `/home/jp` paths, adds the
-wallpapers, applies the theme, builds the ScrollOverview plugin and verifies
-the result. It is idempotent, so a failed run can simply be repeated. Read it
-before running it — it installs packages and changes your login shell.
+It backs up everything it overwrites, installs missing packages, copies the
+configs and local overrides, replaces the `/home/jp` paths, adds the wallpapers,
+applies the theme and builds the overview plugin. It is idempotent, so a failed
+run can simply be repeated. Read it before running it — it installs packages
+and changes your login shell.
 
 The manual steps below are exactly what it automates.
 
