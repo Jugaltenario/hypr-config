@@ -135,10 +135,12 @@ set fish_color_autosuggestion brblack
 # List Directory
 alias c='clear'
 alias l='eza -lh --icons=auto'
-alias ls='eza -1 --icons=auto'
+alias ls='eza -lh --icons=auto --group-directories-first'
+alias la='eza -lha --icons=auto --group-directories-first'
 alias ll='eza -lha --icons=auto --sort=name --group-directories-first'
 alias ld='eza -lhD --icons=auto'
 alias lt='eza --icons=auto --tree'
+alias cat='bat --style=plain --paging=never --color auto'
 alias in='hyde-shell pm install'
 alias un='hyde-shell pm remove'
 alias up='hyde-shell pm upgrade'

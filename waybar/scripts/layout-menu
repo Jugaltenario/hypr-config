@@ -1,0 +1,425 @@
+#!/usr/bin/env bash
+# Waybar layout picker.
+#
+# Keeps the hand-made "mechabar" layout as a first-class profile and exposes
+# every HyDE layout (hyprdots 01..17, khing) from the same centred rofi menu.
+# It deliberately does not use HyDE's waybar.py, whose startup path rewrites
+# config.jsonc from staterc before argument parsing.
+#
+# Usage:
+#   layout-menu              # open the picker
+#   layout-menu menu         # open the picker
+#   layout-menu current      # print the active layout name
+#   layout-menu list         # print all selectable layout names
+#   layout-menu next|prev    # cycle layouts
+#   layout-menu apply PATH   # apply a layout file
+#   layout-menu apply-name N # apply by display name or relative name
+
+set -uo pipefail
+
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+LIB_DIR="${LIB_DIR:-$HOME/.local/lib}"
+
+CONFIG_DIR="$CONFIG_HOME/waybar"
+STATE_DIR="$STATE_HOME/waybar-layout"
+STATE_FILE="$STATE_DIR/state"
+HYDE_STATERC="$STATE_HOME/hyde/staterc"
+ROFI_THEME="$CONFIG_HOME/rofi/themes/hyde-selector.rasi"
+
+LAYOUT_DIRS=(
+    "$CONFIG_DIR/layouts"
+    "$DATA_HOME/waybar/layouts"
+    "/usr/local/share/waybar/layouts"
+    "/usr/share/waybar/layouts"
+)
+STYLE_DIRS=(
+    "$CONFIG_DIR/styles"
+    "$DATA_HOME/waybar/styles"
+    "/usr/local/share/waybar/styles"
+    "/usr/share/waybar/styles"
+)
+
+paths=()
+names=()
+descs=()
+
+notify() {
+    command -v notify-send >/dev/null 2>&1 || return 0
+    notify-send -a "Waybar" "$1" "${2:-}" 2>/dev/null || true
+}
+
+display_name() {
+    case "$1" in
+        mechabar) printf 'Mechabar' ;;
+        hyprdots/*) printf 'HyDE %s' "${1#hyprdots/}" ;;
+        khing) printf 'Khing' ;;
+        *) printf '%s' "$1" ;;
+    esac
+}
+
+layout_desc() {
+    case "$1" in
+        mechabar) printf 'my custom bar' ;;
+        hyprdots/*) printf 'HyDE layout %s' "${1#hyprdots/}" ;;
+        khing) printf 'Khing layout' ;;
+        *) printf '%s' "$1" ;;
+    esac
+}
+
+layout_icon() {
+    case "$1" in
+        Mechabar) printf '󰒓' ;;
+        *) printf '󰕮' ;;
+    esac
+}
+
+collect_layouts() {
+    paths=()
+    names=()
+    descs=()
+
+    local dir file rel name
+    local -A seen=()
+    for dir in "${LAYOUT_DIRS[@]}"; do
+        [[ -d "$dir" ]] || continue
+        while IFS= read -r -d '' file; do
+            case "$file" in
+                */backup/*) continue ;;
+            esac
+            rel="${file#"$dir"/}"
+            name="${rel%.jsonc}"
+            # macOS was removed from the picker (and from disk). Skip it
+            # defensively so an old backup copy can never bring it back.
+            case "$name" in
+                macos | */macos) continue ;;
+            esac
+            [[ -n "${seen[$name]:-}" ]] && continue
+            seen[$name]=1
+            paths+=("$file")
+            names+=("$(display_name "$name")")
+            descs+=("$(layout_desc "$name")")
+        done < <(find "$dir" -type f -name '*.jsonc' -print0 2>/dev/null | sort -z)
+    done
+}
+
+read_state() {
+    STATE_LAYOUT=""
+    STATE_STYLE=""
+    STATE_NAME=""
+    [[ -f "$STATE_FILE" ]] || return 0
+    local key value
+    while IFS=$'\t' read -r key value; do
+        case "$key" in
+            layout) STATE_LAYOUT="$value" ;;
+            style) STATE_STYLE="$value" ;;
+            name) STATE_NAME="$value" ;;
+        esac
+    done < "$STATE_FILE"
+}
+
+write_state() {
+    local layout="$1" style="$2" name="$3"
+    mkdir -p "$STATE_DIR"
+    local tmp
+    tmp="$(mktemp "$STATE_DIR/.state.XXXXXX")"
+    printf 'layout\t%s\nstyle\t%s\nname\t%s\n' "$layout" "$style" "$name" > "$tmp"
+    mv -f "$tmp" "$STATE_FILE"
+}
+
+write_hyde_key() {
+    local key="$1" value="$2" tmp
+    # Prefer HyDE's locked writer: it preserves the file mode and cannot lose a
+    # concurrent theme update.
+    if [[ -x "$LIB_DIR/hyde/staterc.sh" ]]; then
+        "$LIB_DIR/hyde/staterc.sh" set "$key" "$value"
+        return
+    fi
+    mkdir -p "$(dirname "$HYDE_STATERC")"
+    tmp="$(mktemp "$(dirname "$HYDE_STATERC")/.staterc.XXXXXX")" || return 1
+    if [[ -f "$HYDE_STATERC" ]]; then
+        grep -v "^$key=" "$HYDE_STATERC" > "$tmp" || true
+        chmod --reference="$HYDE_STATERC" "$tmp" 2>/dev/null || true
+    fi
+    printf '%s="%s"\n' "$key" "$value" >> "$tmp"
+    mv -f "$tmp" "$HYDE_STATERC"
+}
+
+sync_hyde_state() {
+    local layout="$1" style="$2" name="$3"
+    write_hyde_key WAYBAR_LAYOUT_PATH "$layout" || return 0
+    write_hyde_key WAYBAR_LAYOUT_NAME "$name" || return 0
+    write_hyde_key WAYBAR_STYLE_PATH "$style" || return 0
+}
+
+# True only for the hand-made mechabar layout. HyDE layouts share several
+# module names with it, so require the modules unique to mechabar.
+is_mechabar_config() {
+    local file="${1:-$CONFIG_DIR/config.jsonc}"
+    [[ -f "$file" ]] || return 1
+    grep -q '"custom/user"' "$file" 2>/dev/null &&
+        grep -q '"custom/left#bg_1"' "$file" 2>/dev/null
+}
+
+# Path of the layout currently represented by config.jsonc, or empty.
+detect_current() {
+    local config="$CONFIG_DIR/config.jsonc"
+    [[ -f "$config" ]] || return 1
+
+    read_state
+    if [[ -n "$STATE_LAYOUT" && -f "$STATE_LAYOUT" ]] && cmp -s "$config" "$STATE_LAYOUT"; then
+        printf '%s\n' "$STATE_LAYOUT"
+        return 0
+    fi
+
+    collect_layouts
+    local hash candidate
+    hash="$(sha256sum "$config" | awk '{print $1}')"
+    for candidate in "${paths[@]}"; do
+        if [[ "$(sha256sum "$candidate" | awk '{print $1}')" == "$hash" ]]; then
+            printf '%s\n' "$candidate"
+            return 0
+        fi
+    done
+    # A hand-edited mechabar no longer matches the saved snapshot. Still treat
+    # it as Mechabar so the snapshot can be refreshed before switching away --
+    # but only when the file is unmistakably mechabar.
+    if [[ -n "$STATE_LAYOUT" && "$STATE_LAYOUT" == *"/mechabar.jsonc" && -f "${STATE_LAYOUT:-}" ]] &&
+        is_mechabar_config "$config"; then
+        printf '%s\n' "$STATE_LAYOUT"
+        return 0
+    fi
+    return 1
+}
+
+current_name() {
+    local current
+    if current="$(detect_current)"; then
+        local rel="${current##*/}"
+        rel="${rel%.jsonc}"
+        # Preserve the hyprdots/ prefix when the parent directory says so.
+        if [[ "$(basename "$(dirname "$current")")" == "hyprdots" ]]; then
+            display_name "hyprdots/$rel"
+        else
+            display_name "$rel"
+        fi
+    else
+        printf 'Custom'
+    fi
+}
+
+resolve_style() {
+    local layout="$1" name dir_name style_dir candidate
+    name="$(basename "$layout" .jsonc)"
+    dir_name="$(basename "$(dirname "$layout")")"
+    for style_dir in "${STYLE_DIRS[@]}"; do
+        [[ -d "$style_dir" ]] || continue
+        for candidate in \
+            "$style_dir/$name.css" \
+            "$style_dir/${name%%#*}.css" \
+            "$style_dir/$dir_name.css"; do
+            if [[ -f "$candidate" ]]; then
+                printf '%s\n' "$candidate"
+                return 0
+            fi
+        done
+    done
+    for style_dir in "${STYLE_DIRS[@]}"; do
+        if [[ -f "$style_dir/defaults.css" ]]; then
+            printf '%s\n' "$style_dir/defaults.css"
+            return 0
+        fi
+    done
+    return 1
+}
+
+write_style_wrapper() {
+    local style="$1" layout="${2:-}" tmp
+    tmp="$(mktemp "$CONFIG_DIR/.style.css.XXXXXX")" || return 1
+    {
+        printf '/* Generated by waybar/scripts/layout-menu. Do not edit by hand. */\n'
+        printf '@import "%s";\n' "$style"
+        [[ -f "$CONFIG_DIR/theme.css" ]] && printf '@import "%s";\n' "$CONFIG_DIR/theme.css"
+        [[ -f "$CONFIG_DIR/user-style.css" ]] && printf '@import "%s";\n' "$CONFIG_DIR/user-style.css"
+        # HyDE layouts get crisp 90-degree corners; Mechabar keeps its own
+        # rounded style and must never import the override.
+        if [[ -n "$layout" ]] && ! is_mechabar_config "$layout" && [[ -f "$CONFIG_DIR/styles/hyde-square.css" ]]; then
+            printf '@import "%s";\n' "$CONFIG_DIR/styles/hyde-square.css"
+        fi
+    } > "$tmp"
+    chmod 644 "$tmp"
+    mv -f "$tmp" "$CONFIG_DIR/style.css"
+}
+
+reload_waybar() {
+    if pgrep -x waybar >/dev/null 2>&1; then
+        pkill -SIGUSR2 -x waybar 2>/dev/null || true
+    else
+        setsid waybar >/dev/null 2>&1 &
+    fi
+}
+
+apply_layout() {
+    local layout="$1"
+    [[ -f "$layout" ]] || { notify "Layout not found" "$layout"; return 1; }
+    local style
+    style="$(resolve_style "$layout")" || { notify "No style found" "$(basename "$layout")"; return 1; }
+
+    mkdir -p "$CONFIG_DIR/layouts/backup" "$STATE_DIR"
+
+    local ts current current_label safe backup_cfg backup_css
+    ts="$(date +%Y%m%d_%H%M%S)"
+    current="$(detect_current || true)"
+    current_label="$(current_name)"
+    # Keep the Mechabar profile in sync with hand edits made while it is active.
+    if [[ "$current_label" == "Mechabar" ]] && is_mechabar_config "$CONFIG_DIR/config.jsonc"; then
+        cp -f "$CONFIG_DIR/config.jsonc" "$CONFIG_DIR/layouts/mechabar.jsonc"
+    fi
+    safe="${current_label//[^A-Za-z0-9._-]/_}"
+    backup_cfg="$CONFIG_DIR/layouts/backup/${safe}_${ts}.jsonc"
+    backup_css="$CONFIG_DIR/layouts/backup/${safe}_${ts}.css"
+    [[ -f "$CONFIG_DIR/config.jsonc" ]] && cp -f "$CONFIG_DIR/config.jsonc" "$backup_cfg"
+    [[ -f "$CONFIG_DIR/style.css" ]] && cp -f "$CONFIG_DIR/style.css" "$backup_css"
+
+    local tmp
+    tmp="$(mktemp "$CONFIG_DIR/.config.jsonc.XXXXXX")" || return 1
+    cp -f "$layout" "$tmp"
+    chmod 644 "$tmp"
+    mv -f "$tmp" "$CONFIG_DIR/config.jsonc"
+
+    write_style_wrapper "$style" "$layout" || return 1
+
+    local layout_name
+    layout_name="$(basename "$(dirname "$layout")")"
+    if [[ "$layout_name" == "hyprdots" ]]; then
+        layout_name="hyprdots/$(basename "$layout" .jsonc)"
+    else
+        layout_name="$(basename "$layout" .jsonc)"
+    fi
+    local shown
+    shown="$(display_name "$layout_name")"
+
+    reload_waybar
+    sleep 1
+
+    if ! pgrep -x waybar >/dev/null 2>&1; then
+        # A bad layout must never leave the session without a bar. The previous
+        # state is still intact because it is only written after this check.
+        [[ -f "$backup_cfg" ]] && cp -f "$backup_cfg" "$CONFIG_DIR/config.jsonc"
+        [[ -f "$backup_css" ]] && cp -f "$backup_css" "$CONFIG_DIR/style.css"
+        reload_waybar
+        notify "Waybar layout failed" "Restored the previous bar"
+        return 1
+    fi
+
+    write_state "$layout" "$style" "$shown"
+    sync_hyde_state "$layout" "$style" "$shown"
+
+    notify "Waybar layout" "$shown"
+    pkill -RTMIN+12 -x waybar 2>/dev/null || true
+    return 0
+}
+
+find_layout() {
+    local query="$1" i
+    collect_layouts
+    for i in "${!paths[@]}"; do
+        if [[ "${paths[$i]}" == "$query" || "${names[$i]}" == "$query" ]]; then
+            printf '%s\n' "${paths[$i]}"
+            return 0
+        fi
+    done
+    # Also accept the relative name used by HyDE state (01, hyprdots/01).
+    for i in "${!paths[@]}"; do
+        local rel="${paths[$i]}"
+        if [[ "$rel" == */"$query.jsonc" || "$rel" == */"$query" ]]; then
+            printf '%s\n' "${paths[$i]}"
+            return 0
+        fi
+    done
+    return 1
+}
+
+open_menu() {
+    collect_layouts
+    if ((${#paths[@]} == 0)); then
+        notify "No Waybar layouts found"
+        return 1
+    fi
+
+    local current i entry
+    current="$(detect_current || true)"
+    local -a entries=()
+    local current_index=-1
+    for i in "${!paths[@]}"; do
+        entry="$(layout_icon "${names[$i]}")   ${names[$i]}  ·  ${descs[$i]}"
+        if [[ -n "$current" && "${paths[$i]}" == "$current" ]]; then
+            entry="●  $entry"
+            current_index=$i
+        else
+            entry="   $entry"
+        fi
+        entries+=("$entry")
+    done
+
+    local -a rofi_args=(
+        -dmenu -i -no-custom -format i
+        -p "Bar layout"
+        -theme "$ROFI_THEME"
+        -no-config
+    )
+    if ((current_index >= 0)); then
+        rofi_args+=(-select "${entries[$current_index]}")
+    fi
+
+    local selected
+    selected="$(printf '%s\n' "${entries[@]}" | rofi "${rofi_args[@]}" 2>/dev/null)"
+    [[ -z "$selected" ]] && return 0
+    [[ "$selected" =~ ^[0-9]+$ ]] || return 0
+    ((selected < ${#paths[@]})) || return 0
+    apply_layout "${paths[$selected]}"
+}
+
+cycle() {
+    local direction="$1" current i index=-1 step=1
+    [[ "$direction" == "prev" ]] && step=-1
+    collect_layouts
+    ((${#paths[@]})) || return 1
+    current="$(detect_current || true)"
+    for i in "${!paths[@]}"; do
+        if [[ -n "$current" && "${paths[$i]}" == "$current" ]]; then
+            index=$i
+            break
+        fi
+    done
+    if ((index < 0)); then
+        index=$(( step > 0 ? -1 : 0 ))
+    fi
+    index=$(((index + step + ${#paths[@]}) % ${#paths[@]}))
+    apply_layout "${paths[$index]}"
+}
+
+case "${1:-menu}" in
+    menu) open_menu ;;
+    current) current_name; printf '\n' ;;
+    list)
+        collect_layouts
+        printf '%s\n' "${names[@]}"
+        ;;
+    next) cycle next ;;
+    prev) cycle prev ;;
+    apply)
+        [[ -n "${2:-}" ]] || { echo "usage: $0 apply PATH" >&2; exit 2; }
+        apply_layout "$2"
+        ;;
+    apply-name)
+        [[ -n "${2:-}" ]] || { echo "usage: $0 apply-name NAME" >&2; exit 2; }
+        layout="$(find_layout "$2")" || { notify "Layout not found" "$2"; exit 1; }
+        apply_layout "$layout"
+        ;;
+    *)
+        echo "usage: $0 {menu|current|list|next|prev|apply PATH|apply-name NAME}" >&2
+        exit 2
+        ;;
+esac

@@ -117,7 +117,7 @@ hl.config({
 
     
 decoration = {
-    rounding = 18,
+    rounding = 0,
     rounding_power = 3,
 
     active_opacity = 0.95,
@@ -467,6 +467,19 @@ hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { locked = true, description 
 hl.bind(mainMod .. " + ALT + Up", hl.dsp.exec_cmd("hyde-shell theme.switch -n"), { description = "[Theming and Wallpaper] next theme" })
 hl.bind(mainMod .. " + ALT + Down", hl.dsp.exec_cmd("hyde-shell theme.switch -p"), { description = "[Theming and Wallpaper] previous theme" })
 
+-- The CachyOS mark handles these too; shortcuts keep them reachable from
+-- HyDE's own layouts, where the mechabar centre modules are not present.
+hl.bind(mainMod .. " + ALT + B", hl.dsp.exec_cmd("~/.config/waybar/scripts/layout-menu menu"),
+    { description = "[Theming and Wallpaper] select waybar layout" })
+hl.bind(mainMod .. " + SHIFT + Y", hl.dsp.exec_cmd("~/.config/hypr/scripts/animations-menu menu"),
+    { description = "[Theming and Wallpaper] select animations" })
+
+-- HyDE's dispatcher maps waybar.toggle to waybar.py --hide, which rewrites
+-- config.jsonc from staterc before hiding. Route it through the safe wrapper.
+if hyde and hyde.command_map then
+    hyde.command_map["waybar.toggle"] = "waybar --hide"
+end
+
 -- Niri-style vertical workspace stack. r+1 creates the next workspace when
 -- we are at the bottom, r-1 clamps at the first one. Super+Up/Down stay on
 -- directional focus (see below), so use Page Up/Down for the workspace stack.
@@ -587,13 +600,17 @@ hl.bind(mainMod .. " + PRINT",
 
 -- Lock screen
 hl.bind(mainMod .. " + SHIFT + ESCAPE",
-    hl.dsp.exec_cmd("hyprlock"), { description = "[Window Management] lock session" })
+    hl.dsp.exec_cmd("hyde-shell lockscreen"), { description = "[Window Management] lock session" })
 
 -- Notification history and do-not-disturb controls live in swaync's control
--- centre. There is no Waybar notification module in this layout, so this is
--- the shortcut for it.
+-- centre. There is no Waybar notification module in this layout, so these are
+-- the shortcuts for it: Super+N toggles the panel (history), Super+Shift+N
+-- toggles do-not-disturb.
 hl.bind(mainMod .. " + N",
     hl.dsp.exec_cmd("swaync-client -t"), { description = "[Utilities] notification history" })
+
+hl.bind(mainMod .. " + SHIFT + N",
+    hl.dsp.exec_cmd("swaync-client -d"), { description = "[Utilities] toggle do-not-disturb" })
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
@@ -665,11 +682,10 @@ hl.window_rule({
     float = true,
 })
 
--- HyprMod managed settings (visual tuning) are folded into this file above;
--- hyprland-gui.lua is kept on disk for reference but no longer loaded.
-
--- HyprMod managed settings
-require("hyprland-gui")
+-- HyprMod managed settings (visual tuning) are folded into this file above.
+-- hyprland-gui.lua is kept on disk for reference only and is not loaded: it
+-- would otherwise override the personal rounding, gaps and border settings
+-- on every reload.
 
 -- HyDE animation profile selected from the Waybar animation control.
 -- hypr/scripts/animations-menu writes this file and reloads Hyprland; loading
@@ -682,6 +698,28 @@ do
         local ok, err = pcall(dofile, profile)
         if not ok then
             print("hyprland: failed to load animation profile: " .. tostring(err))
+        end
+    end
+end
+
+-- HyDE blur profile selected from the blur menu. HyDE reads it from
+-- lua_state/blurs.lua through `require`, but this file re-applies the base
+-- decoration block after HyDE's dynamic.lua has run, and the require cache
+-- keeps the profile from running again on reload. Dofile the real profile
+-- last so the chosen blur (including "No blur (Waybar)") survives every
+-- reload and overrides the base blur settings above.
+do
+    local state_home = os.getenv("XDG_STATE_HOME") or ((os.getenv("HOME") or "") .. "/.local/state")
+    local stub = io.open(state_home .. "/hyde/lua_state/blurs.lua", "r")
+    if stub then
+        local text = stub:read("*a")
+        stub:close()
+        local path = text and text:match('_p%s*=%s*"([^"]+)"')
+        if path then
+            local ok, err = pcall(dofile, path)
+            if not ok then
+                print("hyprland: failed to load blur profile: " .. tostring(err))
+            end
         end
     end
 end

@@ -1,4 +1,4 @@
-$wallpapers = $home/jp/Pictures/Wallpaper
+$wallpapers = $HOME/Pictures/Wallpaper
 # BACKGROUND
 background {
     monitor =

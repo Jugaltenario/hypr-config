@@ -1,12 +1,14 @@
 {
 	"custom/distro": {
-		"exec": "~/.config/hypr/scripts/animations-menu current",
+		"exec": "~/.config/waybar/scripts/bar-status",
 		"interval": "once",
 		"signal": 12,
 		"format": " ",
 		"tooltip": true,
-		"on-click": "~/.config/hypr/scripts/animations-menu menu",
-		"on-click-right": "~/.config/hypr/scripts/animations-menu next",
+		"tooltip-format": "Bar: {0}\n\nLeft-click   bar layout picker\nRight-click  animation picker\nMiddle-click HyDE theme picker\nScroll       cycle animations",
+		"on-click": "~/.config/waybar/scripts/layout-menu menu",
+		"on-click-right": "~/.config/hypr/scripts/animations-menu menu",
+		"on-click-middle": "~/.config/hyde/scripts/theme.select.sh",
 		"on-scroll-up": "~/.config/hypr/scripts/animations-menu prev",
 		"on-scroll-down": "~/.config/hypr/scripts/animations-menu next"
 	}

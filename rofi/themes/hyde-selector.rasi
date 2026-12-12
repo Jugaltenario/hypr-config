@@ -1,0 +1,121 @@
+/**
+ * HyDE Waybar / animation selector
+ * Compact centred list, coloured by the active HyDE theme via theme.rasi.
+ */
+
+@theme "~/.config/rofi/theme.rasi"
+
+* {
+    font:                    "GoogleSansCode Nerd Font 12";
+    background-color:        transparent;
+    text-color:              @main-fg;
+    border:                  0;
+    border-radius:            0;
+    margin:                   0;
+    padding:                  0;
+    spacing:                  0;
+    cursor:                   "default";
+}
+
+window {
+    transparency:            "real";
+    location:                center;
+    anchor:                  center;
+    width:                   640px;
+    border:                  2px;
+    border-radius:            18px;
+    border-color:            @main-br;
+    background-color:        @main-bg;
+    padding:                 10px;
+}
+
+mainbox {
+    orientation:             vertical;
+    spacing:                 10px;
+    padding:                 6px;
+    background-color:        transparent;
+    children:                [ "inputbar", "listview" ];
+}
+
+inputbar {
+    orientation:             horizontal;
+    spacing:                 10px;
+    padding:                 10px 14px;
+    border:                  1px;
+    border-radius:            11px;
+    border-color:            @main-br;
+    background-color:        @main-bg;
+    children:                [ "prompt", "entry" ];
+}
+
+prompt {
+    padding:                 0;
+    background-color:        transparent;
+    text-color:              @select-bg;
+}
+
+entry {
+    padding:                 0;
+    background-color:        transparent;
+    text-color:              @main-fg;
+    placeholder:             "Choose…";
+    placeholder-color:       @main-fg;
+    cursor:                  text;
+}
+
+listview {
+    lines:                   12;
+    columns:                 1;
+    cycle:                   true;
+    dynamic:                 true;
+    scrollbar:               false;
+    fixed-height:            true;
+    fixed-columns:           true;
+    spacing:                 4px;
+    padding:                 2px;
+    background-color:        transparent;
+    text-color:              @main-fg;
+}
+
+element {
+    padding:                 10px 14px;
+    border:                  0;
+    border-radius:            10px;
+    background-color:        transparent;
+    text-color:              @main-fg;
+    cursor:                  pointer;
+}
+
+element selected.normal {
+    background-color:        @select-bg;
+    text-color:              @select-fg;
+}
+
+element-text {
+    vertical-align:          0.5;
+    horizontal-align:        0.0;
+    background-color:        transparent;
+    text-color:              inherit;
+}
+
+element-icon {
+    size:                    20px;
+    background-color:        transparent;
+    text-color:              inherit;
+}
+
+scrollbar {
+    width:                   4px;
+    handle-width:            4px;
+    handle-color:            @select-bg;
+    background-color:        transparent;
+}
+
+message {
+    padding:                 10px 14px;
+    border:                  1px solid;
+    border-radius:            10px;
+    border-color:            @main-br;
+    background-color:        @main-bg;
+    text-color:              @main-fg;
+}

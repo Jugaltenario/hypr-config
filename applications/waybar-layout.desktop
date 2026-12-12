@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Waybar Layout
+Comment=Switch between Mechabar and the HyDE Waybar layouts
+Exec=/home/jp/.config/waybar/scripts/layout-menu menu
+Icon=preferences-desktop-theme
+Terminal=false
+Categories=Settings;DesktopSettings;
+Keywords=waybar;layout;bar;hyde;mechabar;

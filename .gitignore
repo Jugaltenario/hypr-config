@@ -22,3 +22,9 @@
 
 # Build artifacts
 /rofi/images/
+
+# Generated / runtime Waybar and swaync files
+waybar/theme.css
+waybar/layouts/backup/
+swaync/theme.css
+swaync/backup/

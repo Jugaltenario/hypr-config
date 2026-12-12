@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# One-line status for the centre CachyOS button.
+set -uo pipefail
+layout="$("$HOME/.config/waybar/scripts/layout-menu" current 2>/dev/null)"
+animation="$("$HOME/.config/hypr/scripts/animations-menu" current 2>/dev/null)"
+printf '%s · %s\n' "${layout:-Waybar}" "${animation:-Animation}"

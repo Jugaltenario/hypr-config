@@ -18,10 +18,12 @@ set -uo pipefail
 
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/hyde"
+LIB_DIR="${LIB_DIR:-$HOME/.local/lib}"
 PROFILE_TARGET="$CONFIG_DIR/animations.lua"
 STATE_FILE="$CONFIG_DIR/animations.state"
 STATERC="$STATE_DIR/staterc"
 SIGNAL=12
+ROFI_THEME="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/themes/hyde-selector.rasi"
 
 PROFILE_DIRS=(
     "$CONFIG_DIR/lua/animations"
@@ -33,9 +35,10 @@ PROFILE_DIRS=(
 keys=()
 names=()
 descriptions=()
+icons=()
 
 load_profiles() {
-    local dir file key name description
+    local dir file key name description icon
     local -a found_dirs=()
     for dir in "${PROFILE_DIRS[@]}"; do
         [[ -d "$dir" ]] && found_dirs+=("$dir")
@@ -44,6 +47,7 @@ load_profiles() {
     keys=()
     names=()
     descriptions=()
+    icons=()
     local -A seen=()
 
     # Earlier directories win: a user profile shadows a system one with the
@@ -56,10 +60,13 @@ load_profiles() {
             seen[$key]=1
             name="$(sed -n 's/^[[:space:]]*name[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$file" | head -n1)"
             description="$(sed -n 's/^[[:space:]]*description[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$file" | head -n1)"
+            icon="$(sed -n 's/^[[:space:]]*icon[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$file" | head -n1)"
             [[ -z "$name" ]] && name="$key"
+            icon="$(normalize_icon "$icon")"
             keys+=("$key")
             names+=("$name")
             descriptions+=("$description")
+            icons+=("$icon")
         done
     done
 
@@ -68,9 +75,9 @@ load_profiles() {
     for ((i = 0; i < ${#keys[@]}; i++)); do
         for ((j = i + 1; j < ${#keys[@]}; j++)); do
             if [[ "${names[$j],,}" < "${names[$i],,}" ]]; then
-                local tk="${keys[$i]}" tn="${names[$i]}" td="${descriptions[$i]}"
-                keys[$i]="${keys[$j]}"; names[$i]="${names[$j]}"; descriptions[$i]="${descriptions[$j]}"
-                keys[$j]="$tk"; names[$j]="$tn"; descriptions[$j]="$td"
+                local tk="${keys[$i]}" tn="${names[$i]}" td="${descriptions[$i]}" ti="${icons[$i]}"
+                keys[$i]="${keys[$j]}"; names[$i]="${names[$j]}"; descriptions[$i]="${descriptions[$j]}"; icons[$i]="${icons[$j]}"
+                keys[$j]="$tk"; names[$j]="$tn"; descriptions[$j]="$td"; icons[$j]="$ti"
             fi
         done
     done
@@ -85,6 +92,18 @@ profile_path() {
         fi
     done
     return 1
+}
+
+# Most HyDE animation profiles use U+EA7B, a Nerd Fonts v3 codicon that the
+# GoogleSansCode Nerd Font build here does not ship, so it renders as a blank.
+# Use the Material Design glyph the default profiles already use instead.
+normalize_icon() {
+    local icon="$1"
+    if [[ -z "$icon" || "$icon" == $'\xee\xa9\xbb' ]]; then
+        printf '󰇄'
+    else
+        printf '%s' "$icon"
+    fi
 }
 
 current_key() {
@@ -112,10 +131,16 @@ current_name() {
 
 write_staterc() {
     local key="$1" tmp
+    # Prefer HyDE's locked, mode-preserving writer so a concurrent theme switch
+    # cannot lose either update.
+    if [[ -x "$LIB_DIR/hyde/staterc.sh" ]]; then
+        "$LIB_DIR/hyde/staterc.sh" set HYPR_ANIMATION "$key" && return 0
+    fi
     mkdir -p "$STATE_DIR"
-    tmp="$(mktemp)"
+    tmp="$(mktemp "$STATE_DIR/.staterc.XXXXXX")"
     if [[ -f "$STATERC" ]]; then
         grep -v '^HYPR_ANIMATION=' "$STATERC" >"$tmp" || true
+        chmod --reference="$STATERC" "$tmp" 2>/dev/null || true
     fi
     printf 'HYPR_ANIMATION="%s"\n' "$key" >>"$tmp"
     mv "$tmp" "$STATERC"
@@ -161,16 +186,37 @@ apply_profile() {
 open_menu() {
     load_profiles
 
-    local -a entries=("Config defaults  |  vertical workspace transitions")
-    local i line
+    local key current i line current_index=0
+    current="$(current_key)"
     for ((i = 0; i < ${#keys[@]}; i++)); do
-        line="${names[$i]}"
-        [[ -n "${descriptions[$i]}" ]] && line+="  |  ${descriptions[$i]}"
+        [[ "${keys[$i]}" == "$current" ]] && current_index=$((i + 1))
+    done
+
+    local -a entries=("󰒓   Config defaults  ·  vertical workspace transitions")
+    for ((i = 0; i < ${#keys[@]}; i++)); do
+        line="${icons[$i]:-󰒓}   ${names[$i]}"
+        [[ -n "${descriptions[$i]}" ]] && line+="  ·  ${descriptions[$i]}"
         entries+=("$line")
     done
 
+    for ((i = 0; i < ${#entries[@]}; i++)); do
+        if ((i == current_index)); then
+            entries[$i]="●  ${entries[$i]}"
+        else
+            entries[$i]="   ${entries[$i]}"
+        fi
+    done
+
+    local -a rofi_args=(
+        -dmenu -i -no-custom -format i
+        -p "Animation"
+        -theme "$ROFI_THEME"
+        -no-config
+    )
+    rofi_args+=(-select "${entries[$current_index]}")
+
     local choice index
-    choice="$(printf '%s\n' "${entries[@]}" | rofi -dmenu -i -p "Animation" -no-custom -format i 2>/dev/null)"
+    choice="$(printf '%s\n' "${entries[@]}" | rofi "${rofi_args[@]}" 2>/dev/null)"
     [[ -z "$choice" ]] && return 0
     index="$choice"
     if [[ "$index" -eq 0 ]]; then

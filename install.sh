@@ -46,6 +46,7 @@ ASSUME_YES=0
 DRY_RUN=0
 DO_PACKAGES=1
 DO_HYDE=1
+DO_SHELL=1
 DO_UPGRADE=0
 AUR_HELPER=""
 
@@ -114,6 +115,7 @@ Options:
   -n, --dry-run       Show what would run without changing anything
       --no-packages   Skip package installation (configs only)
       --no-hyde       Never install or restart the upstream HyDE helper layer
+      --no-shell      Leave the login shell unchanged (e.g. to keep zsh)
       --upgrade       Run `sudo pacman -Syu` before installing packages
   -t, --theme NAME    Theme to apply (default: "Catppuccin Mocha")
   -h, --help          Show this help
@@ -133,6 +135,7 @@ while (($#)); do
     -n | --dry-run) DRY_RUN=1 ;;
     --no-packages) DO_PACKAGES=0 ;;
     --no-hyde) DO_HYDE=0 ;;
+    --no-shell) DO_SHELL=0 ;;
     --upgrade) DO_UPGRADE=1 ;;
     -t | --theme)
         [[ $# -ge 2 ]] || die "--theme needs a value"
@@ -462,9 +465,9 @@ copy_configs() {
     fi
 
     run mkdir -p "$DATA_HOME/applications"
-    if [[ -f $REPO_DIR/applications/hyde-theme.desktop ]]; then
-        run cp -a -- "$REPO_DIR/applications/hyde-theme.desktop" "$DATA_HOME/applications/" ||
-            fail "could not copy the theme-switcher desktop entry"
+    if [[ -d $REPO_DIR/applications ]]; then
+        run cp -a -- "$REPO_DIR/applications/." "$DATA_HOME/applications/" ||
+            fail "could not copy desktop entries"
     fi
 
     # gtk-4.0 is intentionally not copied: the HyDE theme switcher regenerates
@@ -545,10 +548,14 @@ rewrite_home_path() {
 
     local -a targets=(
         "$CONFIG_HOME/hypr"
+        "$CONFIG_HOME/waybar"
+        "$CONFIG_HOME/rofi"
+        "$CONFIG_HOME/swaync"
         "$CONFIG_HOME/ghostty"
         "$CONFIG_HOME/fish"
         "$CONFIG_HOME/hyde"
         "$DATA_HOME/hyde"
+        "$DATA_HOME/applications"
         "$STATE_HOME/hyde"
     )
     local -a existing=()
@@ -577,6 +584,40 @@ rewrite_home_path() {
     done < <(grep -rlZ -- '/home/jp' "${existing[@]}" 2>/dev/null)
 
     ok "rewrote $rewritten file(s)"
+}
+
+# ------------------------------------------------------- HyDE data fixes ---
+
+# The upstream HyDE data directory is not tracked by this repo, so changes that
+# must survive a reinstall are applied here: use the CachyOS glyph in the window
+# title module, and drop the macOS Waybar layout/style (the layout picker also
+# hides it defensively).
+patch_hyde_data() {
+    step "Patch HyDE Waybar data"
+
+    local window_module=$DATA_HOME/waybar/modules/hyprland-window.jsonc
+    if [[ -f $window_module ]] && grep -q '\\uf303' "$window_module"; then
+        if ((DRY_RUN)); then
+            note "dry-run: replace the Arch glyph with the CachyOS glyph"
+        else
+            run sed -i 's/\\uf303/\\uf385/g' -- "$window_module" ||
+                warn "could not update the window-module glyph"
+        fi
+    fi
+
+    local file
+    for file in \
+        "$DATA_HOME/waybar/layouts/macos.jsonc" \
+        "$DATA_HOME/waybar/styles/macos.css"; do
+        [[ -e $file ]] || continue
+        if ((DRY_RUN)); then
+            note "dry-run: would remove ${file#"$HOME"/}"
+        else
+            run rm -f -- "$file" || warn "could not remove ${file#"$HOME"/}"
+        fi
+    done
+
+    ok "HyDE Waybar data patched"
 }
 
 # ------------------------------------------------------------- wallpaper ---
@@ -615,6 +656,11 @@ install_wallpapers() {
 
 patch_fish() {
     step "Fish shell"
+
+    if ((DO_SHELL == 0)); then
+        note "--no-shell: leaving the login shell unchanged"
+        return 0
+    fi
 
     if ((DRY_RUN)); then
         note "dry-run: would patch the CachyOS fish include and set the login shell to fish"
@@ -960,6 +1006,7 @@ main() {
     copy_configs
     copy_overrides
     rewrite_home_path
+    patch_hyde_data
     install_wallpapers
     patch_fish
     apply_theme

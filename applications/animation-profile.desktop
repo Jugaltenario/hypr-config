@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Animation Profile
+Comment=Switch Hyprland animation profiles
+Exec=/home/jp/.config/hypr/scripts/animations-menu menu
+Icon=preferences-desktop-appearance
+Terminal=false
+Categories=Settings;DesktopSettings;
+Keywords=animation;hyprland;motion;hyde;
