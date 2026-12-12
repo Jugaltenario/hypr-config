@@ -1,51 +1,120 @@
+<div align="center">
+
 # hypr-config
 
-<p align="center">
-  <img src="assets/screenshots/desktop.png" alt="Hyprland desktop with Ghostty, Nautilus and the mechabar" width="100%">
-  <br>
-  <sub>Catppuccin Mocha · Ghostty, Nautilus and the mechabar</sub>
+### A personal Hyprland desktop for Arch & CachyOS
+
+Mechabar Waybar · Ghostty · rofi · swaync · Nautilus · fish · a 12-theme colour engine
+
+<p>
+  <img alt="Arch Linux and CachyOS" src="https://img.shields.io/badge/Arch-CachyOS-1793d1?style=flat-square&amp;logo=archlinux&amp;logoColor=white">
+  <img alt="Hyprland on Wayland" src="https://img.shields.io/badge/Wayland-Hyprland-58e1ff?style=flat-square&amp;logo=wayland&amp;logoColor=white">
+  <img alt="fish shell" src="https://img.shields.io/badge/shell-fish-4e5d94?style=flat-square&amp;logo=fishshell&amp;logoColor=white">
+  <img alt="12 themes" src="https://img.shields.io/badge/themes-12-cba6f7?style=flat-square">
+  <img alt="Personal configuration" src="https://img.shields.io/badge/status-personal%20config-a6e3a1?style=flat-square">
 </p>
 
-A personal Hyprland desktop setup for Arch/CachyOS: a mechabar-style Waybar,
-Ghostty terminal, rofi launcher, Nautilus, swaync notifications, fish, fastfetch
-and a theme switcher that keeps the wallpaper, bar, terminal and GTK apps in
-sync.
+<a href="assets/screenshots/desktop.png">
+  <img src="assets/screenshots/desktop.png" alt="Hyprland desktop with Ghostty, Nautilus and the mechabar" width="100%">
+</a>
+<br>
+<sub>Mechabar · Ghostty · Nautilus · Catppuccin Mocha</sub>
 
-This repo is a personal configuration, not a desktop distribution. Review the
-scripts before running them, and back up your existing config first.
+</div>
 
-## What you get
+<p align="center">
+  <a href="#highlights">Highlights</a> ·
+  <a href="#demo">Demo</a> ·
+  <a href="#gallery">Gallery</a> ·
+  <a href="#themes">Themes</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#keybindings">Keybindings</a> ·
+  <a href="#documentation">Docs</a>
+</p>
+
+---
+
+This repo is my daily-driver Hyprland setup: a tiling desktop with dwindle and
+scrolling layouts, a Niri-style overview, the hand-built **mechabar** Waybar, a
+theme engine that recolours the whole desktop, and the small scripts that keep
+it all reproducible.
+
+It is a personal configuration, not a desktop distribution. Review the scripts
+before running them, and back up your existing config first.
+
+## Highlights
+
+| | |
+| :--- | :--- |
+| **Tiling that flows**<br>Dwindle and scrolling layouts, a vertical workspace stack and a Niri-style overview with live window previews, drag-to-swap and drag-to-workspace. | **Waybar, your way**<br>The mechabar plus every HyDE layout, switchable from one themed picker. HyDE layouts get square corners; mechabar keeps its rounded pill. |
+| **One theme everywhere**<br>12 HyDE themes recolour Waybar, Ghostty, GTK apps, icons, cursor and wallpaper together — including animated GIF/WebP wallpapers. | **Notifications without noise**<br>HyDE's swaync defaults, a control centre on <kbd>SUPER</kbd> + <kbd>N</kbd> and do-not-disturb on <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd>. |
+| **Terminal polish**<br>Ghostty with padding, blur and a shader-driven caret that glides between cells and leaves a fading trail in the shell and in Neovim. | **Reproducible install**<br><code>install.sh</code> installs packages, the HyDE helper layer, configs, wallpapers and the overview plugin — with a backup before every overwrite. |
+
+## Demo
+
+<p align="center">
+  <img src="assets/screenshots/demo.gif" alt="Animated tour: desktop, launcher, theme picker and Waybar layout picker" width="100%">
+  <br>
+  <sub>Desktop → launcher → theme picker → layout picker · <a href="assets/screenshots/demo.mp4">watch the full-quality MP4</a></sub>
+</p>
+
+## Gallery
+
+<p align="center"><sub>Captured on a 1920×1080 laptop · the gallery spans a few HyDE themes.</sub></p>
+
+| Launcher · <kbd>SUPER</kbd> + <kbd>Space</kbd> | Theme picker · <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> |
+| :---: | :---: |
+| [![rofi application launcher](assets/screenshots/launcher.png)](assets/screenshots/launcher.png) | [![theme picker with live wallpaper thumbnails](assets/screenshots/themes.png)](assets/screenshots/themes.png) |
+| **Layout picker** · <kbd>SUPER</kbd> + <kbd>Alt</kbd> + <kbd>B</kbd> | **Animation profiles** · <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>Y</kbd> |
+| [![Waybar layout picker with Mechabar and HyDE layouts](assets/screenshots/layouts.png)](assets/screenshots/layouts.png) | [![Hyprland animation profile picker](assets/screenshots/animations.png)](assets/screenshots/animations.png) |
+
+## Themes
+
+A theme switch changes the wallpaper, Waybar palette, terminal colours, GTK
+theme, icon theme and cursor together. Three of the twelve:
+
+| Decay Green | Catppuccin Mocha | Rosé Pine |
+| :---: | :---: | :---: |
+| [![Decay Green desktop](assets/screenshots/theme-decay-green.png)](assets/screenshots/theme-decay-green.png) | [![Catppuccin Mocha desktop](assets/screenshots/theme-catppuccin-mocha.png)](assets/screenshots/theme-catppuccin-mocha.png) | [![Rosé Pine desktop](assets/screenshots/theme-ros-pine.png)](assets/screenshots/theme-ros-pine.png) |
+
+<details>
+<summary><strong>All 12 themes</strong></summary>
+
+Catppuccin Latte · Catppuccin Mocha · Decay Green · Edge Runner · Frosted Glass ·
+Graphite Mono · Gruvbox Retro · Material Sakura · Nordic Blue · Rosé Pine ·
+Synth Wave · Tokyo Night
+
+</details>
+
+## What's inside
 
 - **Window management** — Hyprland Lua config with dwindle and scrolling
   layouts, workspaces, scratchpad, rules, animations and media keys, plus a
-  vertical workspace stack (`SUPER + Page Up/Down`) and a Niri-style overview
-  (`SUPER + O`) with live windows, drag between workspaces and drag to reorder.
-- **Waybar** — the mechabar layout: workspaces, window title, media, CPU, RAM,
-  disk, network, Bluetooth, volume, brightness, battery, clock and tray. The
-  CachyOS mark opens the HyDE animation-profile switcher (left click for the
-  menu, right click for the next profile, scroll to cycle).
-- **Ghostty** — terminal config with padding, blur, a generated theme and an
-  animated caret (glide + trail) that works in the shell and in Neovim.
-- **rofi** — application launcher, window switcher and clipboard, with Brave
-  as the default browser.
+  vertical workspace stack (<kbd>SUPER</kbd> + <kbd>Page Up/Down</kbd>) and the
+  Niri-style overview on <kbd>SUPER</kbd> + <kbd>O</kbd>.
+- **Waybar** — the mechabar layout and every HyDE layout, managed by
+  `layout-menu`: it backs up the current files, swaps layout and style, keeps
+  state in sync, reloads Waybar with `SIGUSR2` and rolls back on failure. A
+  `No blur (Waybar)` blur profile keeps the bar opaque without touching the
+  rest of the desktop.
+- **Theme engine** — 12 themes, wallbash-generated palettes for Waybar,
+  Ghostty, GTK and rofi, plus `awww` for animated wallpapers.
+- **Notifications** — HyDE's swaync configuration, control centre, history and
+  do-not-disturb, with no second notification daemon fighting for the bus.
+- **Ghostty** — padding, blur, a generated theme and a shader-driven animated
+  caret that works in the shell and in Neovim.
+- **rofi** — application launcher, window switcher and clipboard, with Brave as
+  the default browser.
 - **Nautilus** — file manager with matching GTK3/GTK4 colours.
-- **swaync** — notification popups and control centre.
-- **Theme switching** — 12 themes that recolour Waybar, Ghostty, GTK apps,
-  cursor, fonts and the wallpaper together.
-- **Keybinding reference** — a generator that turns the live Hyprland config
-  into a printable PDF.
+- **Install** — `install.sh` automates packages, the HyDE helper layer, configs,
+  wallpapers, the overview plugin and a first theme switch.
 
-## Screenshots
-
-| Launcher · `SUPER + Space` | Theme picker · `SUPER + Shift + T` |
-| --- | --- |
-| [![rofi application launcher](assets/screenshots/launcher.png)](assets/screenshots/launcher.png) | [![theme picker with live wallpaper thumbnails](assets/screenshots/themes.png)](assets/screenshots/themes.png) |
-
-## Repository layout
+<details>
+<summary><strong>Repository layout</strong></summary>
 
 ```text
-hypr/          Hyprland entrypoint, Lua config, hyprlock, scripts
-waybar/        mechabar layout and generated palette
+hypr/          Hyprland entrypoint, Lua config, hyprlock, keybind and animation scripts
+waybar/        mechabar + HyDE layouts, styles, picker scripts and generated palette
 ghostty/       terminal config, cursor shader and generated palette
 rofi/          launcher config and themes
 swaync/        notification daemon config
@@ -57,7 +126,62 @@ gtk-4.0/       GTK4 settings; later managed by the theme switcher
 nwg-look/      GTK appearance settings
 hyde/          helper-layer overrides and theme-switch scripts
 applications/  desktop entries
+assets/        screenshots and demo media
 ```
+
+</details>
+
+## Quick start
+
+For an existing Arch/CachyOS install that already runs Hyprland:
+
+```bash
+git clone https://github.com/Jugaltenario/hypr-config.git ~/hypr-config
+cd ~/hypr-config
+bash install.sh
+```
+
+The script backs up every file it replaces, installs missing packages, copies
+the configs, applies a theme and builds the overview plugin. Use
+`bash install.sh --dry-run` first if you want to see every step without
+changing anything. Reboot, then pick Hyprland at the display manager.
+
+Starting from a bare machine? Follow
+**[Fresh install with install.sh](#fresh-install-with-installsh)**.
+
+## Keybindings
+
+| Shortcut | Action |
+| :--- | :--- |
+| <kbd>SUPER</kbd> + <kbd>Return</kbd> | Ghostty |
+| <kbd>SUPER</kbd> + <kbd>B</kbd> | Brave |
+| <kbd>SUPER</kbd> + <kbd>E</kbd> | Nautilus |
+| <kbd>SUPER</kbd> + <kbd>Space</kbd> | rofi application launcher |
+| <kbd>SUPER</kbd> + <kbd>O</kbd> | Niri-style overview |
+| <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> | HyDE theme picker |
+| <kbd>SUPER</kbd> + <kbd>Alt</kbd> + <kbd>Up/Down</kbd> | Next / previous theme |
+| <kbd>SUPER</kbd> + <kbd>Alt</kbd> + <kbd>B</kbd> | Waybar layout picker |
+| <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>Y</kbd> | Animation profile picker |
+| <kbd>SUPER</kbd> + <kbd>N</kbd> | Notification history / control centre |
+| <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd> | Toggle do-not-disturb |
+| <kbd>SUPER</kbd> + <kbd>/</kbd> | HyDE's searchable keybind hint |
+
+## Documentation
+
+| Guide | What it covers |
+| :--- | :--- |
+| **[Quick start](#quick-start)** | clone, install and reboot |
+| **[Fresh install with install.sh](#fresh-install-with-installsh)** | bare-machine walkthrough, flags and first checks |
+| **[From zero](#from-zero)** | operating system → working desktop |
+| **[Requirements](#requirements)** | core packages and optional extras |
+| **[Install](#install)** | what the installer automates, step by step |
+| **[Daily use](#daily-use)** | shortcuts, gestures and day-to-day tips |
+| **[Terminal cursor animation](#terminal-cursor-animation)** | the Ghostty shader and how to tune it |
+| **[Keybinding PDF](#keybinding-pdf)** | printable reference from the live config |
+| **[Notes](#notes)** | gotchas, maintenance and single-display tuning |
+| **[Setup PDF](#setup-pdf)** | printable version of the setup guide |
+| **[Updating](#updating)** | pull changes and re-apply the theme |
+| **[Credits](#credits)** | the projects this setup builds on |
 
 ## Fresh install with install.sh
 
@@ -262,8 +386,11 @@ xdg-settings get default-web-browser
 | `SUPER + E` | Nautilus |
 | `SUPER + Space` | rofi launcher |
 | `SUPER + Shift + T` | theme picker |
+| `SUPER + Alt + B` | Waybar layout picker |
+| `SUPER + Shift + Y` | animation profile picker |
 | `SUPER + /` | HyDE keybind hint |
 | `SUPER + N` | notification history |
+| `SUPER + Shift + N` | do-not-disturb |
 
 ### 7. If something is missing
 
@@ -440,8 +567,11 @@ The manual steps below are exactly what it automates.
 - three-finger horizontal swipe — move focus to the window on the left/right
 - `SUPER + Shift + T` — theme picker
 - `SUPER + Alt + Up/Down` — next/previous theme
+- `SUPER + Alt + B` — Waybar layout picker: Mechabar, HyDE 01–17 and Khing
+- `SUPER + Shift + Y` — animation profile picker
 - `SUPER + /` — HyDE's searchable keybind hint
 - `SUPER + N` — notification history (swaync control centre)
+- `SUPER + Shift + N` — toggle do-not-disturb
 
 The theme picker's wallpaper previews come from a thumbnail cache. If a theme
 shows a blank preview, rebuild that theme's thumbnails:
@@ -537,3 +667,17 @@ The Ghostty cursor shader is vendored, so updates are deliberate: replace
 `ghostty/shaders/lantern-cursor-linux.glsl` with the upstream release, then
 re-apply the local effect switches at the top of the file (`GLOW`, `LANTERN`,
 `EMBERS` and `FOCUS_FLASH` off).
+
+## Credits
+
+- [HyDE](https://github.com/HyDE-Project/HyDE) — helper layer, theme engine,
+  swaync defaults and rofi menus.
+- [hyprland-scroll-overview](https://github.com/yayuuu/hyprland-scroll-overview)
+  — the Niri-style overview plugin.
+- [ghostty-lantern-cursor](https://github.com/AlexArrufat/ghostty-lantern-cursor)
+  — the cursor shader (MIT).
+- Mechabar is the hand-built layout in `waybar/layouts/mechabar.jsonc`.
+
+---
+
+<p align="center"><sub>Built for one laptop, shared in case it helps. Fork it, change it, make it yours.</sub></p>
