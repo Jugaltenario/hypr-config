@@ -18,7 +18,7 @@ Mechabar Waybar · Ghostty · rofi · swaync · Nautilus · fish · a 12-theme c
   <img src="assets/screenshots/desktop.png" alt="Hyprland desktop with Ghostty, Nautilus and the mechabar" width="100%">
 </a>
 <br>
-<sub>Mechabar · Ghostty · Nautilus · Catppuccin Mocha</sub>
+<sub>Mechabar · Ghostty · Nautilus · Decay Green</sub>
 
 </div>
 
@@ -53,14 +53,14 @@ before running them, and back up your existing config first.
 ## Demo
 
 <p align="center">
-  <img src="assets/screenshots/demo.gif" alt="Animated tour: desktop, launcher, theme picker and Waybar layout picker" width="100%">
+  <img src="assets/screenshots/demo.gif" alt="Animated tour: desktop, launcher, theme picker, Waybar layout picker and animation profiles" width="100%">
   <br>
-  <sub>Desktop → launcher → theme picker → layout picker · <a href="assets/screenshots/demo.mp4">watch the full-quality MP4</a></sub>
+  <sub>Desktop → launcher → theme picker → layout picker → animation profiles · <a href="assets/screenshots/demo.mp4">watch the full-quality MP4</a></sub>
 </p>
 
 ## Gallery
 
-<p align="center"><sub>Captured on a 1920×1080 laptop · the gallery spans a few HyDE themes.</sub></p>
+<p align="center"><sub>Captured at 1920×1080 · Decay Green, with a three-theme preview below.</sub></p>
 
 | Launcher · <kbd>SUPER</kbd> + <kbd>Space</kbd> | Theme picker · <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> |
 | :---: | :---: |
