@@ -46,7 +46,7 @@ before running them, and back up your existing config first.
 
 | | |
 | :--- | :--- |
-| **Tiling that flows**<br>Dwindle and scrolling layouts, a vertical workspace stack and a Niri-style overview with live window previews, drag-to-swap and drag-to-workspace. | **Waybar, your way**<br>The mechabar plus every HyDE layout, switchable from one themed picker. HyDE layouts get square corners; mechabar keeps its rounded pill. |
+| **Tiling that flows**<br>Dwindle and scrolling layouts, a vertical workspace stack and a Niri-style overview with live window previews, drag-to-swap and drag-to-workspace. | **Waybar, your way**<br>The mechabar plus 90 Luna waybar themes, switchable from one themed picker. Every Luna theme follows the active HyDE palette; mechabar keeps its rounded pill. |
 | **One theme everywhere**<br>12 HyDE themes recolour Waybar, Ghostty, GTK apps, icons, cursor and wallpaper together — including animated GIF/WebP wallpapers. | **Notifications without noise**<br>HyDE's swaync defaults, a control centre on <kbd>SUPER</kbd> + <kbd>N</kbd> and do-not-disturb on <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd>. |
 | **Terminal polish**<br>Ghostty with padding, blur and a shader-driven caret that glides between cells and leaves a fading trail in the shell and in Neovim. | **Reproducible install**<br><code>install.sh</code> installs packages, the HyDE helper layer, configs, wallpapers and the overview plugin — with a backup before every overwrite. |
 
@@ -66,7 +66,7 @@ before running them, and back up your existing config first.
 | :---: | :---: |
 | [![rofi application launcher](assets/screenshots/launcher.png)](assets/screenshots/launcher.png) | [![theme picker with live wallpaper thumbnails](assets/screenshots/themes.png)](assets/screenshots/themes.png) |
 | **Layout picker** · <kbd>SUPER</kbd> + <kbd>Alt</kbd> + <kbd>B</kbd> | **Animation profiles** · <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>Y</kbd> |
-| [![Waybar layout picker with Mechabar and HyDE layouts](assets/screenshots/layouts.png)](assets/screenshots/layouts.png) | [![Hyprland animation profile picker](assets/screenshots/animations.png)](assets/screenshots/animations.png) |
+| [![Waybar layout picker with Mechabar and Luna themes](assets/screenshots/layouts.png)](assets/screenshots/layouts.png) | [![Hyprland animation profile picker](assets/screenshots/animations.png)](assets/screenshots/animations.png) |
 
 ## Themes
 
@@ -92,11 +92,13 @@ Synth Wave · Tokyo Night
   layouts, workspaces, scratchpad, rules, animations and media keys, plus a
   vertical workspace stack (<kbd>SUPER</kbd> + <kbd>Page Up/Down</kbd>) and the
   Niri-style overview on <kbd>SUPER</kbd> + <kbd>O</kbd>.
-- **Waybar** — the mechabar layout and every HyDE layout, managed by
+- **Waybar** — the mechabar layout and 90 Luna themes, managed by
   `layout-menu`: it backs up the current files, swaps layout and style, keeps
-  state in sync, reloads Waybar with `SIGUSR2` and rolls back on failure. A
-  `No blur (Waybar)` blur profile keeps the bar opaque without touching the
-  rest of the desktop.
+  state in sync, reloads Waybar with `SIGUSR2` and rolls back on failure. The
+  Luna themes are ported from the Omarchy collection and recoloured from the
+  active HyDE theme through a generated palette bridge; the HyDE layouts stay
+  on disk but are hidden from the picker. A `No blur (Waybar)` blur profile
+  keeps the bar opaque without touching the rest of the desktop.
 - **Theme engine** — 12 themes, wallbash-generated palettes for Waybar,
   Ghostty, GTK and rofi, plus `awww` for animated wallpapers.
 - **Notifications** — HyDE's swaync configuration, control centre, history and
@@ -114,7 +116,7 @@ Synth Wave · Tokyo Night
 
 ```text
 hypr/          Hyprland entrypoint, Lua config, hyprlock, keybind and animation scripts
-waybar/        mechabar + HyDE layouts, styles, picker scripts and generated palette
+waybar/        mechabar + 90 Luna themes, styles, picker scripts and generated palettes
 ghostty/       terminal config, cursor shader and generated palette
 rofi/          launcher config and themes
 swaync/        notification daemon config

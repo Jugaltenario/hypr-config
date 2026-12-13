@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -u
+if command -v blueman-manager >/dev/null 2>&1; then
+    exec blueman-manager
+fi
+exec ghostty --class=luna-float -e bluetoothctl

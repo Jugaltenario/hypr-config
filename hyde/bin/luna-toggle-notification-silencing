@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Toggle swaync do-not-disturb and refresh the bar indicator.
+set -u
+if command -v swaync-client >/dev/null 2>&1; then
+    swaync-client -d >/dev/null 2>&1 || true
+fi
+pkill -RTMIN+10 -x waybar 2>/dev/null || true

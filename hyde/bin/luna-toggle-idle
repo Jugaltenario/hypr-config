@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Toggle the idle daemon and refresh the bar indicator.
+set -u
+if pgrep -x hypridle >/dev/null 2>&1; then
+    pkill -x hypridle 2>/dev/null || true
+    state="off"
+else
+    setsid hypridle >/dev/null 2>&1 &
+    state="on"
+fi
+pkill -RTMIN+9 -x waybar 2>/dev/null || true
+command -v notify-send >/dev/null 2>&1 && notify-send -a Luna "Idle" "Idle is $state" || true

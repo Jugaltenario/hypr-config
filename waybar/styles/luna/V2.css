@@ -1,0 +1,304 @@
+/* Palette: variables come from themes/luna.css, imported by layout-menu. */
+
+/* --- Global-Settings ---*/
+
+* {
+  font-family: 'JetBrainsMono Nerd Font';
+  font-size: 12px;
+  font-weight: bold;
+  min-height: 0px;
+  }
+
+  /* --- Waybar ---*/
+  window#waybar {
+  background-color: transparent;
+  transition-property: background-color;
+  transition-duration: .5s;
+}
+
+window#waybar.empty #window {
+  background: transparent;
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  color: transparent;
+  padding: 0;
+  margin: 0;
+}
+#waybar.empty .modules-center {
+  opacity: 0;
+}
+
+/* --- Tooltip ---*/
+tooltip {
+  opacity: 1;
+
+ }
+
+/* --- Workspaces --- */
+#workspaces {
+  border-radius: 2px;
+  margin: 6px 3px;
+}
+
+#workspaces button {
+  padding: 0px 2px;
+  margin: 0 3px 0 0;
+  border-radius: 2px;
+  background-color: @surface;
+  box-shadow: 0 1px 2px alpha(@background, 0.80);
+  color: @orange;
+}
+
+#workspaces button.active {
+    background-color: @orange;
+    color: @surface;
+    border-radius: 2px;
+    box-shadow: 0 1px 2px alpha(@background, 0.80);
+}
+
+#workspaces button:hover {
+    background-color: @surface;
+    color: @orange;
+}
+
+
+/* --- General Modules --- */
+
+#tray,
+#window,
+#mpris,
+#cpu,
+#clock,
+#battery,
+#network,
+#memory,
+#backlight,
+#bluetooth,
+#pulseaudio,
+#custom-weather,
+#custom-update,
+#idle_inhibitor,
+#custom-idle-indicator,
+#custom-notification-silencing-indicator,
+#custom-luna,
+#custom-voxtype,
+#custom-voxtype.recording,
+#custom-voxtype.transcribing,
+#custom-screenrecording-indicator,
+#custom-updatespacman {
+  min-width: 14px;
+  margin: 6px 3px 6px 3px;
+  padding-left: 6px;
+  padding-right: 6px;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px alpha(@background, 0.80);
+}
+
+/* --- Hover right module  --- */
+#clock:hover,
+#tray:hover,
+#custom-expand-icon:hover,
+#cpu:hover,
+#memory:hover,
+#temperature:hover,
+#battery:hover,
+#bluetooth:hover,
+#backlight:hover,
+#custom-luna:hover,
+#custom-weather:hover,
+#custom-update:hover,
+#idle_inhibitor:hover,
+#custom-screenrecording-indicator,
+#custom-updatespacman:hover,
+#network:hover,
+#pulseaudio:hover {
+  border-radius: 2px;
+  opacity: 0.9;
+  background-color: @surface;
+  color: @orange;
+}
+
+/* --- Gruvebox-Colors-Module --- */
+#window {
+    background-color: @orange;
+    color: @surface;
+}
+
+#custom-luna {
+  background-color: @surface;
+  color: @orange;
+}
+
+#custom-update, #custom-updatespacman {
+  background-color: @orange;
+  color: @surface;
+}
+
+#clock {
+    background-color: @surface;
+    color: @orange;
+}
+#idle_inhibitor {
+    background-color: @surface;
+    color: @orange;
+}
+
+#custom-weather {
+    background-color: @surface;
+    color: @orange;
+}
+
+#tray {
+    background-color: @surface;
+}
+
+#battery {
+    background-color: @cyan;
+    color: @surface;
+}
+
+#cpu {
+    background-color: @orange;
+    color: @surface;
+}
+
+#memory {
+    background-color: @cyan;
+    color: @surface;
+}
+
+#network {
+    background-color: @green;
+    color: @surface;
+}
+
+#pulseaudio {
+    background-color: @red;
+    color: @surface;
+}
+
+#backlight {
+    background-color: @red;
+    color: @surface;
+}
+
+#bluetooth {
+       background-color: @orange;
+    color: @surface;
+}
+
+#custom-voxtype {
+  background-color: @surface;
+  min-width: 12px;
+  margin: 0 0 0 7.5px;
+}
+
+#custom-voxtype.recording {
+  background-color: @surface;
+  color: @red;
+}
+
+#custom-idle-indicator {
+  min-width: 12px;
+  margin-left: 0px;
+  margin-right: 0;
+  font-size: 10px;
+  padding-bottom: 0px;
+}
+
+#custom-notification-silencing-indicator {
+  min-width: 12px;
+  margin-left: 3px;
+  margin-right: 0;
+  font-size: 10px;
+  padding-bottom: 0px;
+}
+
+#custom-idle-indicator.active {
+  color: @red;
+  background-color: @surface;
+}
+
+#custom-notification-silencing-indicator.active {
+  color: @red;
+  background-color: @surface;
+}
+
+/* Specific Module */
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+    background-color: @transparent;
+}
+
+.hidden {
+  opacity: 0;
+}
+
+tooltip {
+ padding: 4px;
+ background-color: @surface;
+ border: 1px solid alpha(@foreground, 0.8);
+ border-radius: 4px;
+ font-size: 12px;
+ 
+}
+tooltip label {
+    color: @orange;
+    font-weight: normal;
+}
+
+
+/* --- Warnings --- */
+#cpu.critical,
+#memory.critical,
+#battery.warning,
+#battery.critical,
+#battery.urgent {
+    background-color: @orange;
+    color: @surface;
+}
+
+/* Specific animation Module */
+
+#custom-screenrecording-indicator {
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  color: transparent;
+}
+
+#custom-screenrecording-indicator.active {
+  color: @red;
+  animation-name: blink-recording;
+  animation-duration: 0.5s;
+}
+
+@keyframes blink-recording {
+    to {
+        color: @background;
+    }
+}
+
+#mpris {
+    background-color: @orange;
+    color: @background;
+animation: repeat;
+	animation-name: blink;
+	animation-duration: 3s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+@keyframes blink {
+    to {
+        color: @surface;
+        
+    }
+}

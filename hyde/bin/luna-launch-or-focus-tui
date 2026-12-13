@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Focus an existing TUI window, or launch it in a floating terminal.
+set -u
+app="${1:-}"; shift || true
+[[ -n $app ]] || exit 0
+addr=$(hyprctl clients -j 2>/dev/null | jq -r --arg c "$app" \
+    '.[] | select((.class | ascii_downcase) == ($c | ascii_downcase)) | .address' | head -1)
+if [[ -n $addr ]]; then
+    hyprctl dispatch focuswindow "address:$addr" >/dev/null 2>&1 || true
+else
+    setsid ghostty --class="$app" -e "$app" "$@" >/dev/null 2>&1 &
+fi

@@ -24,6 +24,12 @@ python3 "$LIB_DIR/hyde/mechabar-sync.py" \
     --theme-name "$theme_name" \
     --out "$HOME/.config/waybar/themes/hyde.css" || true
 
+python3 "$LIB_DIR/hyde/luna-sync.py" \
+    --hyde-css "$HOME/.config/waybar/themes/hyde.css" \
+    --theme-name "$theme_name" \
+    --out "$HOME/.config/waybar/themes/luna.css" \
+    --merge-theme-css "$theme_css" || true
+
 python3 "$LIB_DIR/hyde/ghostty-sync.py" \
     --theme-dir "$theme_dir" \
     --theme-name "$theme_name" \

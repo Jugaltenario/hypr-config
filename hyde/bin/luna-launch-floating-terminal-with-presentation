@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Run a command in a floating Ghostty window.
+set -u
+if (($# == 0)); then
+    exec ghostty --class=luna-float
+fi
+exec ghostty --class=luna-float -e "$@"

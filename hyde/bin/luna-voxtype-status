@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Voxtype is not part of this desktop; keep the module quiet.
+set -u
+if command -v voxtype >/dev/null 2>&1; then
+    printf '{"text":"","class":"idle"}\n'
+else
+    printf '{"text":"","class":"idle","tooltip":"Voxtype is not installed"}\n'
+fi

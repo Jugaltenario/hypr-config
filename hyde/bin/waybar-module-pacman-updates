@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Minimal stand-in for waybar-module-pacman-updates using checkupdates.
+set -u
+no_zero=0
+for arg in "$@"; do
+    [[ $arg == --no-zero-output ]] && no_zero=1
+done
+if ! command -v checkupdates >/dev/null 2>&1; then
+    printf '{"text":""}\n'
+    exit 0
+fi
+count=$(checkupdates 2>/dev/null | wc -l)
+if (( count > 0 )); then
+    printf '{"text":"%s","class":"has-updates","tooltip":"%s package update(s) available"}\n' "$count" "$count"
+elif (( no_zero )); then
+    printf '{"text":""}\n'
+else
+    printf '{"text":"0","class":"updated"}\n'
+fi

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Start or stop a screen recording through HyDE's recorder.
+set -u
+if pgrep -x wl-screenrec >/dev/null 2>&1 || pgrep -x wf-recorder >/dev/null 2>&1; then
+    hyde-shell screenrecord --quit >/dev/null 2>&1 || true
+else
+    setsid hyde-shell screenrecord --start >/dev/null 2>&1 &
+fi
+pkill -RTMIN+8 -x waybar 2>/dev/null || true

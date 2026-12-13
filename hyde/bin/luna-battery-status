@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -u
+shopt -s nullglob
+for bat in /sys/class/power_supply/BAT*; do
+    cap=$(cat "$bat/capacity" 2>/dev/null || echo "?")
+    state=$(cat "$bat/status" 2>/dev/null || echo "Unknown")
+    printf 'Battery %s%% (%s)\n' "$cap" "$state"
+    exit 0
+done
+printf 'No battery found\n'

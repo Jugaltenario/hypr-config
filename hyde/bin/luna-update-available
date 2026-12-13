@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# JSON feed for the bar's update indicator (repo packages).
+set -u
+if ! command -v checkupdates >/dev/null 2>&1; then
+    printf '{"text":""}\n'
+    exit 0
+fi
+count=$(checkupdates 2>/dev/null | wc -l)
+if (( count > 0 )); then
+    printf '{"text":"%s","class":"has-updates","tooltip":"%s package update(s) available"}\n' "$count" "$count"
+else
+    printf '{"text":""}\n'
+fi

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -u
+zone=$(timedatectl show -p Timezone --value 2>/dev/null || echo "unknown")
+command -v notify-send >/dev/null 2>&1 && notify-send -a Luna "Timezone" "$zone" || true

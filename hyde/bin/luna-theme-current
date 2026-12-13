@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+set -u
+sed -n 's/^HYDE_THEME="\(.*\)"/\1/p' "${XDG_STATE_HOME:-$HOME/.local/state}/hyde/staterc" 2>/dev/null | head -1

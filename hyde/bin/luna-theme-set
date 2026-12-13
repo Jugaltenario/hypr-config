@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Switch to a HyDE theme by name, or open the theme picker.
+set -u
+name="${1:-}"
+if [[ -n $name && -d ${XDG_CONFIG_HOME:-$HOME/.config}/hyde/themes/$name ]]; then
+    exec hyde-shell theme.switch -s "$name"
+fi
+exec hyde-shell theme.select

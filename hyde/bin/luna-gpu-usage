@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# JSON feed for the bar's GPU module (amdgpu sysfs, nvidia-smi fallback).
+set -u
+text=""
+busy=$(cat /sys/class/drm/card*/device/gpu_busy_percent 2>/dev/null | head -1)
+mem=$(cat /sys/class/drm/card*/device/mem_busy_percent 2>/dev/null | head -1)
+if [[ -n ${busy:-} ]]; then
+    if [[ -n ${mem:-} ]]; then
+        text="GPU ${busy}% / VRAM ${mem}%"
+    else
+        text="GPU ${busy}%"
+    fi
+elif command -v nvidia-smi >/dev/null 2>&1; then
+    text=$(nvidia-smi --query-gpu=utilization.gpu,memory.used,memory.total --format=csv,noheader,nounits |
+        awk -F', ' '{ printf "GPU %s%% / VRAM %s/%s MiB", $1, $2, $3 }')
+else
+    text="GPU n/a"
+fi
+printf '{"text":"%s","tooltip":"%s"}\n' "$text" "$text"

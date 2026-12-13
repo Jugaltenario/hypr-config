@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Luna bar menu: application launcher, or the session/power menu.
+set -u
+case "${1:-}" in
+    power | system) exec wlogout ;;
+    *) exec hyde-shell rofilaunch "${1:-d}" ;;
+esac
