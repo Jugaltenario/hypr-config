@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Turn an image into ASCII art.
+#
+#   luna-ascii            pick a source with rofi (region, file, clipboard)
+#   luna-ascii region     select a screen region
+#   luna-ascii file       pick an image file
+#   luna-ascii clipboard  use the image on the clipboard
+#   luna-ascii /path.jpg  convert a given file
+#
+# chafa draws colour art when it is installed, otherwise the already-present
+# img2txt takes over. The plain-text version is copied to the clipboard and
+# saved under ~/Pictures/ascii; the colour version opens in a floating Ghostty.
+set -u
+
+size="${LUNA_ASCII_SIZE:-100x44}"
+pictures="${XDG_PICTURES_DIR:-$HOME/Pictures}"
+out_dir="$pictures/ascii"
+tmp_dir="${XDG_RUNTIME_DIR:-/tmp}/luna"
+stamp=$(date +%Y%m%d-%H%M%S)
+img="$tmp_dir/ascii-$stamp.png"
+ansi="$tmp_dir/ascii-$stamp.ansi"
+plain="$out_dir/ascii-$stamp.txt"
+
+mkdir -p "$out_dir" "$tmp_dir" 2>/dev/null || exit 1
+
+notify() {
+    notify-send -a Luna "ASCII art" "$1" 2>/dev/null || true
+}
+
+die() {
+    notify "$1"
+    echo "luna-ascii: $1" >&2
+    exit 1
+}
+
+grab_region() {
+    local geom
+    geom=$(slurp 2>/dev/null) || return 1
+    [[ -n $geom ]] || return 1
+    grim -g "$geom" "$img"
+}
+
+grab_file() {
+    local file
+    file=$(find "$pictures" "$HOME/Downloads" -maxdepth 3 -type f \
+        \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \
+        -o -iname '*.webp' -o -iname '*.gif' -o -iname '*.bmp' \) 2>/dev/null |
+        sort | rofi -dmenu -i -p "Image") || return 1
+    [[ -n $file ]] || return 1
+    magick "$file" "$img"
+}
+
+grab_clipboard() {
+    local type
+    type=$(wl-paste --list-types 2>/dev/null | grep -m1 '^image/' || true)
+    [[ -n $type ]] || die "No image on the clipboard"
+    wl-paste --type "$type" | magick png:- "$img"
+}
+
+mode="${1:-menu}"
+if [[ -f $mode ]]; then
+    magick "$mode" "$img" || die "Could not read $mode"
+    mode=file
+fi
+
+case $mode in
+    menu)
+        choice=$(printf '%s\n' "Region" "Image file" "Clipboard" | rofi -dmenu -i -p "ASCII art") || exit 0
+        case $choice in
+            Region) mode=region ;;
+            "Image file") mode=file ;;
+            Clipboard) mode=clipboard ;;
+            *) exit 0 ;;
+        esac
+        ;;&
+    region) grab_region || exit 0 ;;
+    file) [[ $mode == file && -f ${1:-} ]] || grab_file || exit 0 ;;
+    clipboard) grab_clipboard ;;
+    *)
+        echo "Usage: luna-ascii [region|file|clipboard|<image>]" >&2
+        exit 1
+        ;;
+esac
+
+[[ -s $img ]] || die "The image came out empty"
+
+if command -v chafa >/dev/null 2>&1; then
+    chafa --format symbols --colors 256 --size "$size" "$img" >"$ansi" ||
+        die "chafa could not read the image"
+    chafa --format symbols --colors none --size "$size" "$img" >"$plain" ||
+        die "chafa could not read the image"
+else
+    width=${size%x*}
+    height=${size#*x}
+    img2txt -W "$width" -H "$height" -f utf8 "$img" >"$ansi" ||
+        die "img2txt could not read the image"
+    sed $'s/\x1b\[[0-9;]*m//g' "$ansi" >"$plain"
+fi
+
+wl-copy <"$plain" 2>/dev/null || true
+setsid ghostty --title="Luna ASCII" -e less -R "$ansi" >/dev/null 2>&1 &
+notify "Copied to the clipboard · saved to ascii/$(basename "$plain")"

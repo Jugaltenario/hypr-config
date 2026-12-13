@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Toggle tiled full screen for the focused window: the window fills the
+# monitor but the bar stays visible. Hyprland's client-only fullscreen state
+# (internal = 0, client = 2) is what keeps the bar in place.
+set -u
+
+client=$(hyprctl activewindow -j 2>/dev/null | jq -r '.fullscreenClient // 0')
+
+if [[ $client == 2 ]]; then
+    hyprctl eval 'hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = 0 }))' >/dev/null
+else
+    hyprctl eval 'hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = 2 }))' >/dev/null
+fi

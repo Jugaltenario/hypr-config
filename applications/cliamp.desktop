@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=cliamp
+GenericName=Music Player
+Comment=Retro terminal music player
+Exec=luna-cliamp
+Icon=cliamp
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=music;player;radio;terminal;
+StartupNotify=true

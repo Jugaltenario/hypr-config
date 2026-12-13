@@ -426,7 +426,7 @@ backup_existing() {
 
     local item
     for item in hypr waybar rofi swaync ghostty fastfetch fish micro gtk-3.0 gtk-4.0 \
-        nwg-look autostart mimeapps.list; do
+        nwg-look autostart mimeapps.list cliamp; do
         backup_one "$CONFIG_HOME/$item"
     done
 
@@ -451,7 +451,7 @@ copy_configs() {
 
     local item
     for item in hypr waybar rofi swaync ghostty fastfetch fish micro \
-        gtk-3.0 nwg-look autostart; do
+        gtk-3.0 nwg-look autostart cliamp; do
         if [[ ! -e $REPO_DIR/$item ]]; then
             warn "missing in repository: $item"
             continue
@@ -959,7 +959,8 @@ main() {
 
         install_pkgs "optional extras" optional \
             uwsm hyprsunset wl-clip-persist satty hyprpicker qt5ct qt6ct \
-            nwg-look awww starship duf eza micro luarocks libgirepository
+            nwg-look awww starship duf eza micro luarocks libgirepository \
+            chafa cliamp-bin
 
         install_pkgs "fonts" required \
             ttf-cascadia-code-nerd ttf-cascadia-mono-nerd \

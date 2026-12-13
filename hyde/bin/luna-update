@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 # Run a full system upgrade in a floating terminal.
 set -u
-exec ghostty --class=luna-float -e bash -lc 'sudo pacman -Syu; printf "\nPress any key to close..."; read -rn 1'
+exec ghostty --class=luna-float --title="Luna Update" -e bash -lc 'sudo pacman -Syu; printf "\nPress any key to close..."; read -rn 1'

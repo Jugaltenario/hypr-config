@@ -3,4 +3,4 @@ set -u
 if command -v pavucontrol >/dev/null 2>&1; then
     exec pavucontrol
 fi
-exec ghostty --class=luna-float -e alsamixer
+exec ghostty --class=luna-float --title="Luna Audio" -e alsamixer

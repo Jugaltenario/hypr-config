@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Toggle a full screen desktop: hide the bar and remove the window gaps and
+# borders together. The next press puts the exact previous values back.
+#
+# Hyprland 0.57's Lua configuration has no legacy `keyword`, so options are
+# changed through `hyprctl eval` with `hl.config`.
+set -u
+
+state_dir="${XDG_RUNTIME_DIR:-/tmp}/luna/fullscreen-desktop"
+self_dir=$(cd -- "$(dirname -- "$0")" && pwd)
+bar="$self_dir/luna-bar"
+[[ -x $bar ]] || bar=luna-bar
+
+usage() {
+    echo "Usage: luna-toggle-fullscreen-desktop [toggle|on|off]" >&2
+    exit 1
+}
+
+save_option() {
+    hyprctl getoption "$1" -j 2>/dev/null | jq -r '(.css // (.int | tostring)) // "0"'
+}
+
+# Turn a css_gap value into a Lua table. CSS shorthand: one value for all
+# sides, two for vertical/horizontal, three for top/horizontal/bottom, four
+# for top/right/bottom/left.
+gap_value() {
+    local v=${1//[^0-9 ]/}
+    local -a p
+    read -ra p <<<"$v"
+    case ${#p[@]} in
+        1) printf '{ top = %s, right = %s, bottom = %s, left = %s }' "${p[0]}" "${p[0]}" "${p[0]}" "${p[0]}" ;;
+        2) printf '{ top = %s, right = %s, bottom = %s, left = %s }' "${p[0]}" "${p[1]}" "${p[0]}" "${p[1]}" ;;
+        3) printf '{ top = %s, right = %s, bottom = %s, left = %s }' "${p[0]}" "${p[1]}" "${p[2]}" "${p[1]}" ;;
+        4) printf '{ top = %s, right = %s, bottom = %s, left = %s }' "${p[0]}" "${p[1]}" "${p[2]}" "${p[3]}" ;;
+        *) printf '0' ;;
+    esac
+}
+
+on() {
+    [[ -d $state_dir ]] && return 0
+    mkdir -p "$state_dir" || exit 1
+    save_option general:gaps_in >"$state_dir/gaps_in"
+    save_option general:gaps_out >"$state_dir/gaps_out"
+    save_option general:border_size >"$state_dir/border_size"
+    "$bar" status >"$state_dir/bar" 2>/dev/null || echo shown >"$state_dir/bar"
+    hyprctl eval 'hl.config({ general = { gaps_in = 0, gaps_out = 0, border_size = 0 } })' >/dev/null
+    "$bar" hide
+}
+
+off() {
+    [[ -d $state_dir ]] || return 0
+    local gaps_in gaps_out border bar_before
+    gaps_in=$(cat "$state_dir/gaps_in" 2>/dev/null || echo 0)
+    gaps_out=$(cat "$state_dir/gaps_out" 2>/dev/null || echo 0)
+    border=$(cat "$state_dir/border_size" 2>/dev/null || echo 2)
+    bar_before=$(cat "$state_dir/bar" 2>/dev/null || echo shown)
+    hyprctl eval "hl.config({ general = { gaps_in = $(gap_value "$gaps_in"), gaps_out = $(gap_value "$gaps_out"), border_size = ${border//[^0-9]/} } })" >/dev/null
+    if [[ $bar_before == shown ]]; then
+        "$bar" show
+    fi
+    rm -rf "$state_dir"
+}
+
+case ${1:-toggle} in
+    toggle) [[ -d $state_dir ]] && off || on ;;
+    on) on ;;
+    off) off ;;
+    *) usage ;;
+esac

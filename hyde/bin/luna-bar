@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Toggle Waybar and remember whether it is hidden.
+#
+# Waybar only has a SIGUSR1 toggle, no visibility query, so the rest of the
+# Luna helpers go through this wrapper. The state file records the Waybar PID
+# as well: a layout or theme restart brings the bar back, which makes any
+# stored "hidden" flag stale.
+set -u
+
+state_dir="${XDG_RUNTIME_DIR:-/tmp}/luna"
+state_file="$state_dir/bar.state"
+
+mkdir -p "$state_dir" 2>/dev/null || true
+
+waybar_pid() { pgrep -x waybar 2>/dev/null | head -1; }
+
+read_state() {
+    [[ -f $state_file ]] || { echo "shown"; return; }
+    local saved_pid hidden pid
+    saved_pid=$(sed -n 's/^pid=//p' "$state_file" | head -1)
+    hidden=$(sed -n 's/^hidden=//p' "$state_file" | head -1)
+    pid=$(waybar_pid)
+    if [[ -z $pid || $saved_pid != "$pid" || $hidden != 1 ]]; then
+        echo "shown"
+    else
+        echo "hidden"
+    fi
+}
+
+write_state() {
+    local hidden=$1 pid
+    pid=$(waybar_pid)
+    printf 'pid=%s\nhidden=%s\n' "${pid:-0}" "$hidden" >"$state_file" 2>/dev/null || true
+}
+
+signal_waybar() {
+    if systemctl --user is-active --quiet waybar 2>/dev/null; then
+        systemctl --user kill --kill-who=main -s SIGUSR1 waybar 2>/dev/null && return 0
+    fi
+    pkill -USR1 -x waybar 2>/dev/null
+}
+
+action="${1:-toggle}"
+case $action in
+    status)
+        read_state
+        exit 0
+        ;;
+    toggle)
+        if [[ $(read_state) == hidden ]]; then action=show; else action=hide; fi
+        ;;
+    hide | show) ;;
+    *)
+        echo "Usage: luna-bar [status|toggle|hide|show]" >&2
+        exit 1
+        ;;
+esac
+
+case $action in
+    hide)
+        if [[ $(read_state) != hidden ]] && signal_waybar; then
+            write_state 1
+        fi
+        ;;
+    show)
+        if [[ $(read_state) == hidden ]] && signal_waybar; then
+            write_state 0
+        fi
+        ;;
+esac

@@ -168,6 +168,12 @@ Starting from a bare machine? Follow
 | <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>Y</kbd> | Animation profile picker |
 | <kbd>SUPER</kbd> + <kbd>N</kbd> | Notification history / control centre |
 | <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd> | Toggle do-not-disturb |
+| <kbd>SUPER</kbd> + <kbd>F</kbd> | Toggle true full screen |
+| <kbd>SUPER</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd> | Toggle full-width window (bar stays visible) |
+| <kbd>SUPER</kbd> + <kbd>Ctrl</kbd> + <kbd>F</kbd> | Toggle tiled full screen (bar stays visible) |
+| <kbd>SUPER</kbd> + <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd> | Toggle full screen desktop (hide bar, remove gaps) |
+| <kbd>SUPER</kbd> + <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>A</kbd> | Image → ASCII art |
+| <kbd>SUPER</kbd> + <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd> | cliamp music player |
 | <kbd>SUPER</kbd> + <kbd>/</kbd> | HyDE's searchable keybind hint |
 
 ## Documentation
@@ -444,8 +450,12 @@ Optional extras for the full set of binds and features:
 ```bash
 sudo pacman -S lua-lgi luarocks uwsm hyprsunset wl-clip-persist satty \
   hyprpicker qt5ct qt6ct ttf-cascadia-code-nerd ttf-cascadia-mono-nerd \
-  network-manager-applet udiskie blueman polkit-kde-agent
+  network-manager-applet udiskie blueman polkit-kde-agent chafa
 ```
+
+`chafa` gives the ASCII-art viewer its colour output; without it the script
+falls back to `img2txt` from `libcaca`. The `cliamp` music player lives in the
+AUR: `yay -S cliamp-bin`.
 
 `ttf-cascadia-*-nerd` provides the terminal font. After installing fonts:
 
@@ -502,10 +512,10 @@ The manual steps below are exactly what it automates.
 
    ```bash
    cp -r hypr waybar rofi swaync ghostty fastfetch fish micro \
-     gtk-3.0 nwg-look autostart ~/.config/
+     gtk-3.0 nwg-look autostart cliamp ~/.config/
    cp mimeapps.list ~/.config/
    mkdir -p ~/.local/share/applications
-   cp applications/hyde-theme.desktop ~/.local/share/applications/
+   cp applications/*.desktop ~/.local/share/applications/
    ```
 
 3. Copy the helper-layer overrides and theme scripts:
@@ -514,7 +524,7 @@ The manual steps below are exactly what it automates.
    mkdir -p ~/.local/bin ~/.local/lib/hyde/color ~/.local/lib/hyde/wallpaper \
      ~/.config/hyde/scripts ~/.local/share/hyde ~/.local/state/hyde
 
-   cp hyde/bin/hyq hyde/bin/ghostty-launch ~/.local/bin/
+   cp hyde/bin/* ~/.local/bin/
    cp hyde/lib/*.py hyde/lib/*.sh ~/.local/lib/hyde/
    cp hyde/lib/color/* ~/.local/lib/hyde/color/
    cp hyde/lib/wallpaper/* ~/.local/lib/hyde/wallpaper/
@@ -523,8 +533,7 @@ The manual steps below are exactly what it automates.
    cp hyde/share/env-theme ~/.local/share/hyde/env-theme
    cp hyde/state/staterc.example ~/.local/state/hyde/staterc
 
-   chmod +x ~/.local/bin/hyq ~/.local/bin/ghostty-launch \
-     ~/.config/hyde/scripts/*.sh
+   chmod +x ~/.local/bin/* ~/.config/hyde/scripts/*.sh
    ```
 
 4. Replace the old home path in the copied files:
@@ -576,6 +585,13 @@ The manual steps below are exactly what it automates.
 - `SUPER + /` — HyDE's searchable keybind hint
 - `SUPER + N` — notification history (swaync control centre)
 - `SUPER + Shift + N` — toggle do-not-disturb
+- `SUPER + F` — true full screen; `SUPER + Alt + F` fills the width on top of
+  the bar; `SUPER + Ctrl + F` is a tiled full screen that keeps the bar
+- `SUPER + Ctrl + Alt + F` — full screen desktop: hides the bar and removes
+  the gaps and borders; press again to put the previous values back
+- `SUPER + Ctrl + Alt + A` — image to ASCII art, from a screen region, an
+  image file or the clipboard
+- `SUPER + Ctrl + Alt + M` — cliamp music player
 
 The theme picker's wallpaper previews come from a thumbnail cache. If a theme
 shows a blank preview, rebuild that theme's thumbnails:

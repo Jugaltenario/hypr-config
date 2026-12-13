@@ -462,6 +462,23 @@ hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { descrip
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu), { description = "[Launcher|Rofi menus] application finder" })
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { locked = true, description = "[Window Management] set a window's pseudotiling state" })
 
+-- Window extras: real full screen, full width (the bar stays put), and tiled
+-- full screen (the window fills the monitor while the bar remains visible).
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }),
+    { description = "[Window Management] toggle full screen" })
+hl.bind(mainMod .. " + ALT + F", hl.dsp.window.fullscreen({ mode = "maximized" }),
+    { description = "[Window Management] toggle full width" })
+hl.bind(mainMod .. " + CTRL + F", hl.dsp.exec_cmd("luna-toggle-tiled-fullscreen"),
+    { description = "[Window Management] toggle tiled full screen" })
+hl.bind(mainMod .. " + CTRL + ALT + F", hl.dsp.exec_cmd("luna-toggle-fullscreen-desktop"),
+    { description = "[Window Management] toggle full screen desktop" })
+
+-- Fun extras: turn an image into ASCII art, and the cliamp music player.
+hl.bind(mainMod .. " + CTRL + ALT + A", hl.dsp.exec_cmd("luna-ascii"),
+    { description = "[Utilities] image to ASCII art" })
+hl.bind(mainMod .. " + CTRL + ALT + M", hl.dsp.exec_cmd("luna-cliamp"),
+    { description = "[Launcher|Apps] cliamp music player" })
+
 -- HyDE binds these to its own waybar layouts, which would overwrite the
 -- mechabar config. Cycle the HyDE theme instead.
 hl.bind(mainMod .. " + ALT + Up", hl.dsp.exec_cmd("hyde-shell theme.switch -n"), { description = "[Theming and Wallpaper] next theme" })
@@ -479,6 +496,12 @@ hl.bind(mainMod .. " + SHIFT + Y", hl.dsp.exec_cmd("~/.config/hypr/scripts/anima
 if hyde and hyde.command_map then
     hyde.command_map["waybar.toggle"] = "waybar --hide"
 end
+
+-- Both bar shortcuts go through luna-bar, which remembers whether the bar is
+-- hidden. luna-toggle-fullscreen-desktop uses the same state to decide whether
+-- turning the mode off should bring the bar back.
+hl.bind(mainMod .. " + CTRL + B", hl.dsp.exec_cmd("luna-bar toggle"),
+    { description = "[Window Management] hide waybar" })
 
 -- Niri-style vertical workspace stack. r+1 creates the next workspace when
 -- we are at the bottom, r-1 clamps at the first one. Super+Up/Down stay on
@@ -686,6 +709,33 @@ hl.window_rule({
 
     move  = "20 monitor_h-120",
     float = true,
+})
+
+-- Floating helpers. Ghostty reports the same app class for every window on
+-- Wayland, so these rules match the explicit titles the Luna helpers set.
+hl.window_rule({
+    name  = "luna-float",
+    match = { class = "^com.mitchellh.ghostty$", title = "^Luna( Update| Wi-Fi| Audio| Bluetooth)?$" },
+
+    float  = true,
+    center = true,
+    size   = "900 620",
+})
+hl.window_rule({
+    name  = "luna-ascii-float",
+    match = { class = "^com.mitchellh.ghostty$", title = "^Luna ASCII$" },
+
+    float  = true,
+    center = true,
+    size   = "1000 660",
+})
+hl.window_rule({
+    name  = "cliamp-float",
+    match = { class = "^com.mitchellh.ghostty$", initial_title = "^cliamp$" },
+
+    float  = true,
+    center = true,
+    size   = "1000 660",
 })
 
 -- HyprMod managed settings (visual tuning) are folded into this file above.

@@ -2,6 +2,6 @@
 # Run a command in a floating Ghostty window.
 set -u
 if (($# == 0)); then
-    exec ghostty --class=luna-float
+    exec ghostty --class=luna-float --title="Luna"
 fi
-exec ghostty --class=luna-float -e "$@"
+exec ghostty --class=luna-float --title="Luna" -e "$@"
