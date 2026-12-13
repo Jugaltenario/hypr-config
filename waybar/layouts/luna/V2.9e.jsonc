@@ -255,7 +255,7 @@
     "format-paused": "<span color='#1b1b1b'>{status_icon} {dynamic}</span>",
     "title-len": 20,
     "interval": 1, 
-    "dynamic-order": ["artist", "position", "length"], 
+    "dynamic-order": ["title", "artist", "position", "length"], 
     "dynamic-importance-order": ["position", "length", "artist"],
     "tooltip-format": "{player} ({status}):\n{artist} - {title}",  
     "status-icons": {

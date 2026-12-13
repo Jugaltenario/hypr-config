@@ -193,7 +193,7 @@
     "format": "  {dynamic}",
     "format-paused": " {status_icon} {dynamic}",
     "interval": 1, 
-    "dynamic-order": ["artist", "position", "length"], 
+    "dynamic-order": ["title", "artist", "position", "length"], 
     "dynamic-importance-order": ["position", "length", "artist"],
     "tooltip-format": "{player} ({status}):\n{artist} - {title}",  
     "status-icons": {

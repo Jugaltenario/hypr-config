@@ -348,7 +348,7 @@
   },
    "mpris": {
     "format": "󰋎 {artist}-{title}",
-    "format-paused": "<i><span color='grey'>{status_icon} {artist}</span></i>",
+    "format-paused": "<i><span color='grey'>{status_icon} {title} - {artist}</span></i>",
     "max-length": 25,
     "player-icons": {
       "default": "⏸",

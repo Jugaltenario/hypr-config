@@ -252,7 +252,7 @@
     "format": "{dynamic}",
     "format-paused": "<span color='#df6124'>paused</span> {dynamic}",
     "interval": 5, 
-    "dynamic-order": ["artist", "position", "length"], 
+    "dynamic-order": ["title", "artist", "position", "length"], 
     "dynamic-importance-order": ["position", "length", "artist"],
     "tooltip-format": "{player} ({status}):\n{artist} - {title}",  
     "ignored-players": ["firefox", "brave"]

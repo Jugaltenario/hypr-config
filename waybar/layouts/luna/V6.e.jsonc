@@ -242,8 +242,8 @@
     "on-click-right": "pamixer -t"
 },
    "mpris": {
-    "format": "󰋎 {title}",
-    "format-paused": "<i><span color='grey'>{status_icon} {artist}</span></i>",
+    "format": "󰋎 {title} - {artist}",
+    "format-paused": "<i><span color='grey'>{status_icon} {title} - {artist}</span></i>",
     "max-length": 20,
     "player-icons": {
       "default": "⏸",

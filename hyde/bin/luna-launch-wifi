@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
+# Open the same Wi-Fi picker Mechabar uses (fzf + nmcli) in kitty.
 set -u
-if command -v nm-connection-editor >/dev/null 2>&1; then
-    exec nm-connection-editor
-fi
-exec ghostty --class=luna-float --title="Luna Wi-Fi" -e nmtui
+exec kitty -e "$HOME/.config/waybar/scripts/network" menu

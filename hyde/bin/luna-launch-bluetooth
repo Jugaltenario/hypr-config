@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
+# Open the same Bluetooth picker Mechabar uses (fzf + bluetoothctl) in kitty.
 set -u
-if command -v blueman-manager >/dev/null 2>&1; then
-    exec blueman-manager
-fi
-exec ghostty --class=luna-float --title="Luna Bluetooth" -e bluetoothctl
+exec kitty -e "$HOME/.config/waybar/scripts/bluetooth" menu

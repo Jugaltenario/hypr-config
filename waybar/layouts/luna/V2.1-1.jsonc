@@ -297,7 +297,7 @@
   },
   "mpris": {
     "format": "󰋎 {artist} - {title}",
-    "format-paused": "<i>{status_icon} {artist}</i>",
+    "format-paused": "<i>{status_icon} {title} - {artist}</i>",
     "format-disabled": "",
     "max-length": 20,
     "player-icons": {

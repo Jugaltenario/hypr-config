@@ -295,7 +295,7 @@
     },
   "mpris": {
     "format": "{player_icon} {artist}-{title}",
-    "format-paused": "<span color='grey'>{status_icon} {title}</span>",
+    "format-paused": "<span color='grey'>{status_icon} {title} - {artist}</span>",
     "max-length": 50,
     "interval": 1,
     "player-icons": {
