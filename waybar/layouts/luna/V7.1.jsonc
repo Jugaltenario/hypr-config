@@ -69,7 +69,7 @@
     }
   },
   "custom/luna": {
-    "format": "<span font='GoogleSansCode Nerd Font'>\ue900</span>",
+    "format": "Luna",
     "on-click": "luna-menu",
     "on-click-right": "xdg-terminal-exec",
     "tooltip-format": "Luna Menu\n\nSuper + Alt + Space"
