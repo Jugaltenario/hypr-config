@@ -530,11 +530,17 @@ hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }), { descript
 hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }),    { description = "[Window Management] move focus up" })
 hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }),  { description = "[Window Management] move focus down" })
 
--- Scrolling layout column width presets.
-hl.bind(mainMod .. " + plus", hl.dsp.layout("colresize +conf"),
-    { description = "[Layout Management] grow focused column width (scrolling)" })
-hl.bind(mainMod .. " + minus", hl.dsp.layout("colresize -conf"),
-    { description = "[Layout Management] shrink focused column width (scrolling)" })
+-- Resize the focused window: SUPER + =/− changes width,
+-- SUPER + SHIFT + =/− changes height.
+-- Scrolling layouts keep their column-width keys on ALT + H/L and ALT + =/−.
+hl.bind(mainMod .. " + equal", hl.dsp.window.resize({ x = 30, y = 0, relative = true }),
+    { repeating = true, description = "[Window Management|Resize Active Window] widen window" })
+hl.bind(mainMod .. " + minus", hl.dsp.window.resize({ x = -30, y = 0, relative = true }),
+    { repeating = true, description = "[Window Management|Resize Active Window] narrow window" })
+hl.bind(mainMod .. " + SHIFT + equal", hl.dsp.window.resize({ x = 0, y = 30, relative = true }),
+    { repeating = true, description = "[Window Management|Resize Active Window] increase window height" })
+hl.bind(mainMod .. " + SHIFT + minus", hl.dsp.window.resize({ x = 0, y = -30, relative = true }),
+    { repeating = true, description = "[Window Management|Resize Active Window] reduce window height" })
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do

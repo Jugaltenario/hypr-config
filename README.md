@@ -158,6 +158,8 @@ Starting from a bare machine? Follow
 | <kbd>SUPER</kbd> + <kbd>E</kbd> | Nautilus |
 | <kbd>SUPER</kbd> + <kbd>Space</kbd> | rofi application launcher |
 | <kbd>SUPER</kbd> + <kbd>O</kbd> | Niri-style overview |
+| <kbd>SUPER</kbd> + <kbd>=</kbd> / <kbd>-</kbd> | Grow / shrink window width |
+| <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>=</kbd> / <kbd>-</kbd> | Grow / shrink window height |
 | <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> | HyDE theme picker |
 | <kbd>SUPER</kbd> + <kbd>Alt</kbd> + <kbd>Up/Down</kbd> | Next / previous theme |
 | <kbd>SUPER</kbd> + <kbd>Alt</kbd> + <kbd>B</kbd> | Waybar layout picker |
