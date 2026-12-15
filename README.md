@@ -53,9 +53,9 @@ before running them, and back up your existing config first.
 ## Demo
 
 <p align="center">
-  <img src="assets/screenshots/demo.gif" alt="Animated tour: desktop, launcher, theme picker, Waybar layout picker and animation profiles" width="100%">
+  <img src="assets/screenshots/demo.gif" alt="Animated demo: tiled terminals on workspace 2, Niri-style overview, and workspace switching" width="100%">
   <br>
-  <sub>Desktop → launcher → theme picker → layout picker → animation profiles · <a href="assets/screenshots/demo.mp4">watch the full-quality MP4</a></sub>
+  <sub>Workspace 2 tiling → Niri-style overview (<code>SUPER + O</code>) → workspace switching · <a href="assets/screenshots/demo.mp4">watch the full-quality MP4</a></sub>
 </p>
 
 ## Gallery
