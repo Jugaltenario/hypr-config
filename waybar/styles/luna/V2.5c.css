@@ -130,6 +130,7 @@ button:hover {
 #power-profiles-daemon.balanced,
 #power-profiles-daemon.power-saver,
 #custom-weather,
+#custom-date,
 #custom-clock,
 #custom-updatespacman,
 #custom-screenrecording-indicator,
@@ -153,7 +154,7 @@ button:hover {
 
 
 #custom-clock,
-#custom-weather {
+#custom-date {
   background-color: @muted;
 }
 

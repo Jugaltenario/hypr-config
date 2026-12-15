@@ -38,7 +38,7 @@
     "cpu",
     "custom/separator",
     "custom/weather",
-    "custom/separator4",
+    "custom/date",
     "custom/clock",
     "custom/separator2",
     "tray"
@@ -78,6 +78,13 @@
     "interval": 60,
     "exec": "luna-weather",
     "return-type": "json"
+  },
+
+  "custom/date": {
+    "exec": "date +'%a %d %b' | tr '[:upper:]' '[:lower:]'",
+    "interval": 3600,
+    "tooltip": false,
+    "on-click": "luna-launch-floating-terminal-with-presentation sh -lc 'cal -3; printf \"\\n\"; read -r -p \"Press Enter to close\"'"
   },
     "custom/luna": {
     "format": "",
@@ -279,6 +286,6 @@
     "exec": "$HOME/.config/waybar/scripts/luna/indicators/screen-recording.sh",
     "signal": 8,
     "return-type": "json"
-  },
+  }
   
 }
