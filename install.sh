@@ -437,6 +437,7 @@ backup_existing() {
         "$CONFIG_HOME/hyde/config.toml" \
         "$CONFIG_HOME/hyde/scripts" \
         "$DATA_HOME/hyde/env-theme" \
+        "$DATA_HOME/applications/hyde-theme.desktop" \
         "$STATE_HOME/hyde/staterc"; do
         backup_one "$item"
     done
@@ -449,9 +450,11 @@ backup_existing() {
 copy_configs() {
     step "Copy desktop configs"
 
+    run mkdir -p "$CONFIG_HOME" "$DATA_HOME"
+
     local item
     for item in hypr waybar rofi swaync ghostty fastfetch fish micro \
-        gtk-3.0 nwg-look autostart cliamp; do
+        gtk-3.0 gtk-4.0 nwg-look autostart cliamp; do
         if [[ ! -e $REPO_DIR/$item ]]; then
             warn "missing in repository: $item"
             continue
@@ -470,9 +473,16 @@ copy_configs() {
             fail "could not copy desktop entries"
     fi
 
-    # gtk-4.0 is intentionally not copied: the HyDE theme switcher regenerates
-    # it (and gtk-4.0/settings.ini is deleted on every theme switch).
-    note "gtk-4.0 left alone; the theme engine regenerates it"
+    # Ensure deployed scripts are executable (safe on re-runs).
+    if ((DRY_RUN == 0)); then
+        local f
+        while IFS= read -r -d '' f; do
+            chmod +x -- "$f"
+        done < <(find "$CONFIG_HOME/hypr/scripts" "$CONFIG_HOME/waybar/scripts" -type f -print0 2>/dev/null)
+        while IFS= read -r -d '' f; do
+            [[ -f $f ]] && chmod +x -- "$f"
+        done < <(find "$HOME/.local/bin" -maxdepth 1 -type f \( -name 'luna-*' -o -name 'hyq' -o -name 'ghostty-launch' -o -name 'waybar-*' \) -print0 2>/dev/null)
+    fi
 
     ok "configs copied to $CONFIG_HOME"
 }
@@ -532,10 +542,14 @@ copy_overrides() {
     if ((DRY_RUN == 0)); then
         local f
         for f in "$HOME/.local/bin/hyq" "$HOME/.local/bin/ghostty-launch" \
+            "$HOME"/.local/bin/luna-* "$HOME"/.local/bin/waybar-* \
             "$HOME"/.local/lib/hyde/*.sh "$HOME"/.local/lib/hyde/*.py \
             "$CONFIG_HOME"/hyde/scripts/*.sh "$CONFIG_HOME"/hypr/scripts/*; do
             [[ -f $f ]] && chmod +x -- "$f"
         done
+        while IFS= read -r -d '' f; do
+            chmod +x -- "$f"
+        done < <(find "$CONFIG_HOME/waybar/scripts" -type f -print0 2>/dev/null)
     fi
 
     ok "overrides installed (bin, lib, color, wallpaper, scripts, env, state)"
@@ -553,19 +567,27 @@ rewrite_home_path() {
         "$CONFIG_HOME/swaync"
         "$CONFIG_HOME/ghostty"
         "$CONFIG_HOME/fish"
+        "$CONFIG_HOME/fastfetch"
+        "$CONFIG_HOME/micro"
+        "$CONFIG_HOME/gtk-3.0"
+        "$CONFIG_HOME/gtk-4.0"
+        "$CONFIG_HOME/nwg-look"
+        "$CONFIG_HOME/autostart"
+        "$CONFIG_HOME/cliamp"
         "$CONFIG_HOME/hyde"
+        "$CONFIG_HOME/mimeapps.list"
         "$DATA_HOME/hyde"
         "$DATA_HOME/applications"
         "$STATE_HOME/hyde"
     )
     local -a existing=()
-    local dir
+    local path
 
-    for dir in "${targets[@]}"; do
-        [[ -d $dir ]] && existing+=("$dir")
+    for path in "${targets[@]}"; do
+        [[ -e $path ]] && existing+=("$path")
     done
     ((${#existing[@]})) || {
-        warn "no directories to rewrite"
+        warn "no targets to rewrite"
         return 0
     }
 
@@ -812,10 +834,16 @@ verify() {
 
     local cmd
     for cmd in hyde-shell ghostty nautilus fish waybar rofi swaync-client \
-        hyprlock hypridle hyprshot wl-copy cliphist brightnessctl playerctl \
-        jq grim slurp python3 magick ffmpeg parallel fc-cache kitty; do
+        hyprlock hypridle hyprshot wl-copy wl-paste cliphist brightnessctl playerctl \
+        jq grim slurp python3 magick ffmpeg parallel fc-cache kitty btop cava \
+        pavucontrol xdg-terminal-exec nmcli rfkill; do
         have "$cmd" || MISSING_CMDS+=("$cmd")
     done
+
+    # Screen recording: HyDE scripts accept wl-screenrec or wf-recorder.
+    if ! have wl-screenrec && ! have wf-recorder; then
+        MISSING_CMDS+=("wl-screenrec|wf-recorder")
+    fi
 
     if ((${#MISSING_CMDS[@]})); then
         warn "missing commands: ${MISSING_CMDS[*]}"
@@ -825,10 +853,31 @@ verify() {
 
     local f
     for f in "$HOME/.local/bin/hyq" "$HOME/.local/bin/ghostty-launch" \
+        "$HOME/.local/bin/luna-menu" "$HOME/.local/bin/luna-launch-wifi" \
+        "$HOME/.local/bin/luna-launch-bluetooth" "$HOME/.local/bin/luna-capture-screenrecording" \
         "$CONFIG_HOME/hyde/config.toml" "$CONFIG_HOME/hyde/scripts/theme-apply.sh" \
-        "$DATA_HOME/hyde/env-theme" "$STATE_HOME/hyde/staterc"; do
+        "$HOME/.local/lib/hyde/nvim-sync.py" "$HOME/.local/lib/hyde/mechabar-sync.py" \
+        "$HOME/.local/lib/hyde/luna-sync.py" \
+        "$DATA_HOME/hyde/env-theme" "$STATE_HOME/hyde/staterc" \
+        "$CONFIG_HOME/waybar/config.jsonc" "$CONFIG_HOME/hypr/hyprland.lua"; do
         [[ -e $f ]] || warn "expected file missing: $f"
     done
+
+    # Ensure critical scripts are executable.
+    local script
+    for script in "$HOME"/.local/bin/luna-* "$CONFIG_HOME"/hypr/scripts/*; do
+        [[ -e $script && ! -x $script ]] && warn "not executable: $script"
+    done
+    while IFS= read -r -d '' script; do
+        [[ -x $script ]] || warn "not executable: $script"
+    done < <(find "$CONFIG_HOME/waybar/scripts" -type f -print0 2>/dev/null)
+
+    # Catch stale hardcoded paths from source configs.
+    if grep -rl -- '/home/jp' "$CONFIG_HOME/hypr" "$CONFIG_HOME/waybar" "$CONFIG_HOME/hyde" "$DATA_HOME/applications" "$STATE_HOME/hyde" >/dev/null 2>&1; then
+        warn "found leftover /home/jp paths in deployed config"
+    else
+        ok "no leftover /home/jp paths in deployed config"
+    fi
 
     if [[ -f $HOME/.local/lib/hyprland/scrolloverview.so ]]; then
         ok "ScrollOverview plugin present"
@@ -904,13 +953,15 @@ summary() {
 
   Next steps:
    1. Log out and start a Hyprland session (or reboot and pick Hyprland).
-   2. If hyprlock shows no portrait, drop your image at:
-        ~/Pictures/Wallpaper/me.jpeg
-   3. Enable the services the configuration expects, if not already on:
+   2. Enable the services the configuration expects, if not already on:
         sudo systemctl enable --now NetworkManager bluetooth
+   3. If hyprlock shows no portrait, drop your image at:
+        ~/Pictures/Wallpaper/me.jpeg
    4. Rebuild the overview plugin after every Hyprland upgrade:
         ~/.config/hypr/scripts/install-scrolloverview
-   5. Press SUPER + / for the keybind cheat sheet.
+   5. For Neovim theme sync, use a LazyVim config that loads
+        ~/.config/nvim/lua/plugins/theme.lua (repo bridge is installed).
+   6. Press SUPER + / for the keybind cheat sheet.
 
 EOF
 
@@ -947,24 +998,28 @@ main() {
             hyprland waybar rofi swaync hyprlock hypridle ghostty nautilus fish \
             fastfetch jq grim slurp hyprshot wl-clipboard cliphist \
             brightnessctl playerctl python python-gobject python-cairo \
-            imagemagick ffmpeg parallel
+            imagemagick ffmpeg parallel btop cava pavucontrol
 
         install_pkgs "support" required \
-            base-devel git sudo curl unzip tar xdg-utils xdg-user-dirs \
-            pipewire pipewire-pulse wireplumber \
+            base-devel git sudo curl unzip tar xdg-utils xdg-user-dirs xdg-terminal-exec \
+            pipewire pipewire-pulse wireplumber wiremix pamixer \
             networkmanager network-manager-applet bluez bluez-utils blueman \
             udiskie polkit-kde-agent pacman-contrib fzf libnotify libpulse kitty \
+            wf-recorder wl-screenrec \
             pixman libdrm pango cairo libinput systemd-libs wayland \
             libxkbcommon lua
 
         install_pkgs "optional extras" optional \
             uwsm hyprsunset wl-clip-persist satty hyprpicker qt5ct qt6ct \
             nwg-look awww starship duf eza micro luarocks libgirepository \
-            chafa cliamp-bin
+            chafa cliamp-bin neovim
 
-        install_pkgs "fonts" required \
+        install_pkgs "fonts & theming" required \
             ttf-cascadia-code-nerd ttf-cascadia-mono-nerd \
-            ttf-jetbrains-mono-nerd ttf-mononoki-nerd cantarell-fonts
+            ttf-jetbrains-mono-nerd ttf-mononoki-nerd cantarell-fonts \
+            bibata-cursor-theme
+
+        install_pkgs "icon theme" optional tela-circle-icon-theme-dracula
 
         install_pkgs "Google Sans Code font" optional ttf-google-sans-code-nf
 

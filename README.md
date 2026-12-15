@@ -436,10 +436,11 @@ Install the base layer first if `hyde-shell` is not already available.
 Core packages:
 
 ```bash
-sudo pacman -S hyprland waybar rofi swaync awww hyprlock ghostty \
-  nautilus fish fastfetch jq grim slurp hyprshot wl-clipboard \
-  brightnessctl playerctl python python-gobject python-cairo \
-  imagemagick ffmpeg parallel
+sudo pacman -S hyprland waybar rofi swaync awww hyprlock hypridle ghostty \
+  nautilus fish fastfetch jq grim slurp hyprshot wl-clipboard cliphist \
+  brightnessctl playerctl python python-gobject python-cairo imagemagick \
+  ffmpeg parallel btop cava pavucontrol xdg-terminal-exec pamixer wiremix \
+  wf-recorder wl-screenrec
 ```
 
 Ghostty 1.4 or newer is required for the animated cursor shader; older
@@ -450,7 +451,7 @@ Optional extras for the full set of binds and features:
 ```bash
 sudo pacman -S lua-lgi luarocks uwsm hyprsunset wl-clip-persist satty \
   hyprpicker qt5ct qt6ct ttf-cascadia-code-nerd ttf-cascadia-mono-nerd \
-  network-manager-applet udiskie blueman polkit-kde-agent chafa
+  network-manager-applet udiskie blueman polkit-kde-agent chafa neovim
 ```
 
 `chafa` gives the ASCII-art viewer its colour output; without it the script
@@ -512,7 +513,7 @@ The manual steps below are exactly what it automates.
 
    ```bash
    cp -r hypr waybar rofi swaync ghostty fastfetch fish micro \
-     gtk-3.0 nwg-look autostart cliamp ~/.config/
+     gtk-3.0 gtk-4.0 nwg-look autostart cliamp ~/.config/
    cp mimeapps.list ~/.config/
    mkdir -p ~/.local/share/applications
    cp applications/*.desktop ~/.local/share/applications/
