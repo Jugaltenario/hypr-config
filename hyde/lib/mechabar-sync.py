@@ -94,14 +94,19 @@ def css(color: Color) -> str:
     return "rgba({}, {}, {}, {:.2f})".format(round(r * 255), round(g * 255), round(b * 255), a)
 
 
-def build(theme_css: str, kitty_theme: str, theme_name: str) -> str:
+def build(
+    theme_css: str,
+    kitty_theme: str,
+    theme_name: str,
+    explicit_accent: Color | None = None,
+) -> str:
     colors = read_theme_css(theme_css)
     palette = read_kitty_palette(kitty_theme)
 
     base = colors.get("main-bg") or (0.07, 0.07, 0.11, 1.0)
     fg = colors.get("main-fg") or (0.80, 0.84, 0.96, 1.0)
     bar_bg = colors.get("bar-bg") or (0.0, 0.0, 0.0, 0.1)
-    accent = colors.get("wb-act-bg") or fg
+    accent = explicit_accent or colors.get("wb-act-bg") or colors.get("accent") or fg
     hover_bg = colors.get("wb-hvr-bg") or mix(base, fg, 0.2)
     hover_fg = colors.get("wb-hvr-fg") or fg
 
@@ -192,13 +197,16 @@ def main() -> int:
     args = parser.parse_args()
 
     kitty_theme = os.path.join(args.theme_dir, "kitty.theme") if args.theme_dir else ""
+    waybar_theme = os.path.join(args.theme_dir, "waybar.theme") if args.theme_dir else ""
     if not os.path.isfile(args.theme_css):
         # fall back to the theme's own waybar.theme when colour.set has not run yet
-        candidate = os.path.join(args.theme_dir, "waybar.theme") if args.theme_dir else ""
-        if candidate and os.path.isfile(candidate):
-            args.theme_css = candidate
+        if waybar_theme and os.path.isfile(waybar_theme):
+            args.theme_css = waybar_theme
+    explicit_accent = None
+    if waybar_theme and os.path.isfile(waybar_theme):
+        explicit_accent = read_theme_css(waybar_theme).get("accent")
     try:
-        content = build(args.theme_css, kitty_theme, args.theme_name)
+        content = build(args.theme_css, kitty_theme, args.theme_name, explicit_accent)
     except Exception as error:  # noqa: BLE001
         print(f"mechabar-sync: {error}", file=sys.stderr)
         return 1

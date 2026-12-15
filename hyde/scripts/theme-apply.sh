@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Re-render the mechabar waybar palette and the Ghostty theme from the colours
-# HyDE just wrote for the active theme.
+# Re-render the mechabar/Luna waybar palettes, the Ghostty theme and the Neovim
+# palette from the colours HyDE just wrote for the active theme.
 set +u
 
 LIB_DIR="${LIB_DIR:-$HOME/.local/lib}"
@@ -26,9 +26,16 @@ python3 "$LIB_DIR/hyde/mechabar-sync.py" \
 
 python3 "$LIB_DIR/hyde/luna-sync.py" \
     --hyde-css "$HOME/.config/waybar/themes/hyde.css" \
+    --theme-dir "$theme_dir" \
     --theme-name "$theme_name" \
     --out "$HOME/.config/waybar/themes/luna.css" \
     --merge-theme-css "$theme_css" || true
+
+python3 "$LIB_DIR/hyde/nvim-sync.py" \
+    --theme-css "$theme_css" \
+    --theme-dir "$theme_dir" \
+    --theme-name "$theme_name" \
+    --out "$HOME/.config/nvim/lua/luna-palette.lua" || true
 
 python3 "$LIB_DIR/hyde/ghostty-sync.py" \
     --theme-dir "$theme_dir" \
