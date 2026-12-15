@@ -15,10 +15,10 @@ Mechabar Waybar · Ghostty · rofi · swaync · Nautilus · fish · a 12-theme c
 </p>
 
 <a href="assets/screenshots/desktop.png">
-  <img src="assets/screenshots/desktop.png" alt="Hyprland desktop with Ghostty, Nautilus and the mechabar" width="100%">
+  <img src="assets/screenshots/desktop.png" alt="Hyprland desktop with the Luna V2.9e Waybar on Graphite Mono" width="100%">
 </a>
 <br>
-<sub>Mechabar · Ghostty · Nautilus · Decay Green</sub>
+<sub>Luna V2.9e Waybar · Graphite Mono · Ghostty / desktop workflow</sub>
 
 </div>
 
@@ -60,7 +60,7 @@ before running them, and back up your existing config first.
 
 ## Gallery
 
-<p align="center"><sub>Captured at 1920×1080 · Decay Green, with a three-theme preview below.</sub></p>
+<p align="center"><sub>Captured at 1920×1080 on the current setup (Graphite Mono + Luna V2.9e), with older theme previews below.</sub></p>
 
 | Launcher · <kbd>SUPER</kbd> + <kbd>Space</kbd> | Theme picker · <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> |
 | :---: | :---: |
@@ -92,13 +92,14 @@ Synth Wave · Tokyo Night
   layouts, workspaces, scratchpad, rules, animations and media keys, plus a
   vertical workspace stack (<kbd>SUPER</kbd> + <kbd>Page Up/Down</kbd>) and the
   Niri-style overview on <kbd>SUPER</kbd> + <kbd>O</kbd>.
-- **Waybar** — the mechabar layout and 90 Luna themes, managed by
+- **Waybar** — the mechabar layout and 90+ Luna themes, managed by
   `layout-menu`: it backs up the current files, swaps layout and style, keeps
   state in sync, reloads Waybar with `SIGUSR2` and rolls back on failure. The
   Luna themes are ported from the Omarchy collection and recoloured from the
-  active HyDE theme through a generated palette bridge; the HyDE layouts stay
-  on disk but are hidden from the picker. A `No blur (Waybar)` blur profile
-  keeps the bar opaque without touching the rest of the desktop.
+  active HyDE theme through a generated palette bridge (`mechabar-sync.py` +
+  `luna-sync.py`), so custom layouts follow the selected HyDE theme. The HyDE
+  layouts stay on disk but are hidden from the picker. A `No blur (Waybar)`
+  blur profile keeps the bar opaque without touching the rest of the desktop.
 - **Theme engine** — 12 themes, wallbash-generated palettes for Waybar,
   Ghostty, GTK and rofi, plus `awww` for animated wallpapers.
 - **Notifications** — HyDE's swaync configuration, control centre, history and
