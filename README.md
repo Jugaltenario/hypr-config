@@ -161,6 +161,10 @@ Starting from a bare machine? Follow
 | <kbd>SUPER</kbd> + <kbd>E</kbd> | Nautilus |
 | <kbd>SUPER</kbd> + <kbd>Space</kbd> | rofi application launcher |
 | <kbd>SUPER</kbd> + <kbd>O</kbd> | Niri-style overview |
+| <kbd>SUPER</kbd> + <kbd>H</kbd>/<kbd>J</kbd>/<kbd>K</kbd>/<kbd>L</kbd> (or arrows) | Move focus left/down/up/right |
+| <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>H</kbd>/<kbd>J</kbd>/<kbd>K</kbd>/<kbd>L</kbd> | Move focused window left/down/up/right |
+| <kbd>SUPER</kbd> + <kbd>Ctrl</kbd> + <kbd>L</kbd> | Toggle dwindle/scrolling layout |
+| <kbd>SUPER</kbd> + <kbd>Ctrl</kbd> + <kbd>K</kbd> | Toggle keyboard layout (moved off plain <kbd>K</kbd>) |
 | <kbd>SUPER</kbd> + <kbd>=</kbd> / <kbd>-</kbd> | Grow / shrink window width |
 | <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>=</kbd> / <kbd>-</kbd> | Grow / shrink window height |
 | <kbd>SUPER</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> | HyDE theme picker |
@@ -396,6 +400,9 @@ xdg-settings get default-web-browser
 | `SUPER + B` | Brave |
 | `SUPER + E` | Nautilus |
 | `SUPER + Space` | rofi launcher |
+| `SUPER + H/J/K/L` | focus left/down/up/right |
+| `SUPER + Ctrl + L` | toggle dwindle/scrolling layout |
+| `SUPER + Ctrl + K` | toggle keyboard layout |
 | `SUPER + Shift + T` | theme picker |
 | `SUPER + Alt + B` | Waybar layout picker |
 | `SUPER + Shift + Y` | animation profile picker |
@@ -577,6 +584,10 @@ The manual steps below are exactly what it automates.
 - `SUPER + Space` — application launcher
 - `SUPER + O` — Niri-style overview: arrows to navigate, drag a window onto
   another to swap, drag it to a workspace to move it, right-click to close
+- `SUPER + H/J/K/L` — move focus left/down/up/right (arrows work too);
+  `SUPER + Shift + H/J/K/L` moves the focused window
+- `SUPER + Ctrl + L` — toggle dwindle/scrolling layout
+- `SUPER + Ctrl + K` — toggle keyboard layout (plain `SUPER + K` is focus up)
 - four-finger vertical swipe — switch workspaces (matches the vertical stack)
 - three-finger vertical swipe — open the overview; swipe down to close it
 - three-finger horizontal swipe — move focus to the window on the left/right

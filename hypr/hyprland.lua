@@ -520,7 +520,8 @@ hl.bind(mainMod .. " + O", function()
 end, { submap_universal = true, description = "[Workspaces|Navigation] workspace overview" })
 
 -- Switch between dwindle and scrolling layouts.
-hl.bind(mainMod .. " + L", toggleLayout, { description = "[Layout Management] toggle dwindle/scrolling" })
+-- CTRL + L keeps the mnemonic L(ayout) and leaves plain L free for focus.
+hl.bind(mainMod .. " + CTRL + L", toggleLayout, { description = "[Layout Management] toggle dwindle/scrolling" })
 
 -- Super + / opens HyDE's native keybind hint; it is bound by the HyDE base
 -- layer, so there is no personal bind to keep in sync here.
@@ -547,7 +548,18 @@ hl.bind(mainMod .. " + ALT + L", function() return scrollMove("right") end,
 hl.bind(mainMod .. " + ALT + J", toggleSplit,
     { description = "[Layout Management] toggle split direction (dwindle)" })
 
--- Move focus with mainMod + arrow keys
+-- HyDE binds plain SUPER + K to keyboard layout switching with `locked = true`,
+-- which its dedup wrapper does not treat as a duplicate. Release that combo and
+-- move the switch to SUPER + CTRL + K so K can focus up.
+hl.unbind(mainMod .. " + K")
+hl.bind(mainMod .. " + CTRL + K", hl.dsp.exec_cmd(hyde.sh.kb.switch()),
+    { locked = true, description = "[Utilities] toggle keyboard layout" })
+
+-- Move focus with mainMod + H/J/K/L (vim style) or the arrow keys.
+hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }),  { description = "[Window Management] move focus left" })
+hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }),  { description = "[Window Management] move focus down" })
+hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }),    { description = "[Window Management] move focus up" })
+hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }), { description = "[Window Management] move focus right" })
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }),  { description = "[Window Management] move focus left" })
 hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }), { description = "[Window Management] move focus right" })
 hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }),    { description = "[Window Management] move focus up" })
