@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Re-apply the Edge Runner yellow UI highlight after HyDE renders a theme.
+#
+# The upstream Edge Runner theme uses pink (#FFA6C2) for the Waybar text and
+# active workspace background and for the Kvantum highlight. Those files are
+# regenerated from the theme patcher cache on import, so this hook is called
+# from theme-apply.sh on every theme switch to keep the override in place.
+# It is a no-op for every other theme.
+set -u
+
+theme_name="${1:-${HYDE_THEME:-}}"
+theme_dir="${2:-${HYDE_THEME_DIR:-$HOME/.config/hyde/themes/$theme_name}}"
+theme_css="${3:-$HOME/.config/waybar/theme.css}"
+
+[[ $theme_name == "Edge Runner" ]] || exit 0
+
+pink='#FFA6C2'
+yellow='#FADA16'
+hover='#FFF3A6'
+
+patch() {
+    local file=$1
+    [[ -f $file ]] || return 0
+    sed -i \
+        -e "s/${pink}/${yellow}/gI" \
+        -e "s/@define-color wb-hvr-bg ${yellow};/@define-color wb-hvr-bg ${hover};/I" \
+        "$file"
+}
+
+patch "$theme_dir/waybar.theme"
+patch "$theme_css"
+patch "$theme_dir/kvantum/kvconfig.theme"
+patch "$HOME/.config/Kvantum/wallbash/wallbash.kvconfig"

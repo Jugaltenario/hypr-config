@@ -175,7 +175,7 @@ margin-right: 5px;
 }
 
 #custom-clock {
-  color: @red;
+  color: @accent;
 }
 
 #bluetooth {

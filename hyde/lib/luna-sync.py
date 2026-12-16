@@ -39,9 +39,13 @@ ALIASES: dict[str, str] = {
     "border-active_ws": "accent",
     "border-inactive_ws": "border",
     "border-inactive2": "border",
-    "red": "red",
-    "love": "red",
-    "maroon": "maroon",
+    # The Luna layouts use these as their accent colour (workspace pills, bar
+    # frame, clock, cava/mpris blocks, recording indicators). Resolve them to
+    # the theme's own accent rather than its terminal red, so red is unique to
+    # themes like Graphite Mono that set an explicit red accent.
+    "red": "accent",
+    "love": "accent",
+    "maroon": "accent",
     "pink": "pink",
     "gold": "yellow",
     "yellow": "yellow",
@@ -70,7 +74,7 @@ ALIASES: dict[str, str] = {
     "cp-dark": "bg_0",
     "cp-gray": "subtext0",
     "cp-cream": "fg",
-    "cp-red": "red",
+    "cp-red": "accent",
     "cp-orange": "peach",
     "cp-green": "green",
     "highlightLow": "bg_1",

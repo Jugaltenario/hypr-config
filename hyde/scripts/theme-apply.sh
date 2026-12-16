@@ -18,6 +18,13 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
     sleep 0.3
 done
 
+# Re-apply per-theme overrides (Edge Runner yellow highlight) before the sync
+# scripts read the rendered palette, so a theme-patcher re-import cannot undo
+# them.
+if [[ -x $HOME/.local/bin/luna-theme-accent ]]; then
+    "$HOME/.local/bin/luna-theme-accent" "$theme_name" "$theme_dir" "$theme_css" || true
+fi
+
 python3 "$LIB_DIR/hyde/mechabar-sync.py" \
     --theme-css "$theme_css" \
     --theme-dir "$theme_dir" \
@@ -41,6 +48,13 @@ python3 "$LIB_DIR/hyde/ghostty-sync.py" \
     --theme-dir "$theme_dir" \
     --theme-name "$theme_name" \
     --out "$HOME/.config/ghostty/hyde-theme.conf" || true
+
+python3 "$LIB_DIR/hyde/btop-sync.py" \
+    --theme-css "$theme_css" \
+    --theme-dir "$theme_dir" \
+    --theme-name "$theme_name" \
+    --out "$HOME/.config/btop/themes/hyde.theme" \
+    --conf "$HOME/.config/btop/btop.conf" || true
 
 # Waybar re-reads style.css on SIGUSR2; ghostty reloads its config on SIGUSR2.
 pkill -SIGUSR2 -x waybar 2>/dev/null || true
