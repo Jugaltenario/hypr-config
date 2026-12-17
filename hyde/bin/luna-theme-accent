@@ -1,33 +1,44 @@
 #!/usr/bin/env bash
-# Re-apply the Edge Runner yellow UI highlight after HyDE renders a theme.
+# Re-apply per-theme Waybar/Kvantum accent overrides after HyDE renders a theme.
 #
-# The upstream Edge Runner theme uses pink (#FFA6C2) for the Waybar text and
-# active workspace background and for the Kvantum highlight. Those files are
-# regenerated from the theme patcher cache on import, so this hook is called
-# from theme-apply.sh on every theme switch to keep the override in place.
-# It is a no-op for every other theme.
+# Upstream theme files can be regenerated from the theme patcher cache on
+# import, so this hook is called from theme-apply.sh on every theme switch to
+# keep small personal overrides in place. It is a no-op for themes with no
+# override.
 set -u
 
 theme_name="${1:-${HYDE_THEME:-}}"
 theme_dir="${2:-${HYDE_THEME_DIR:-$HOME/.config/hyde/themes/$theme_name}}"
 theme_css="${3:-$HOME/.config/waybar/theme.css}"
 
-[[ $theme_name == "Edge Runner" ]] || exit 0
-
-pink='#FFA6C2'
-yellow='#FADA16'
-hover='#FFF3A6'
-
 patch() {
     local file=$1
+    shift
     [[ -f $file ]] || return 0
-    sed -i \
-        -e "s/${pink}/${yellow}/gI" \
-        -e "s/@define-color wb-hvr-bg ${yellow};/@define-color wb-hvr-bg ${hover};/I" \
-        "$file"
+    sed -i "$@" "$file"
 }
 
-patch "$theme_dir/waybar.theme"
-patch "$theme_css"
-patch "$theme_dir/kvantum/kvconfig.theme"
-patch "$HOME/.config/Kvantum/wallbash/wallbash.kvconfig"
+case "$theme_name" in
+    "Edge Runner")
+        pink='#FFA6C2'
+        yellow='#FADA16'
+        hover='#FFF3A6'
+        for file in "$theme_dir/waybar.theme" "$theme_css" \
+            "$theme_dir/kvantum/kvconfig.theme" \
+            "$HOME/.config/Kvantum/wallbash/wallbash.kvconfig"; do
+            patch "$file" \
+                -e "s/${pink}/${yellow}/gI" \
+                -e "s/@define-color wb-hvr-bg ${yellow};/@define-color wb-hvr-bg ${hover};/I"
+        done
+        ;;
+    "Decay Green")
+        blue='#93cee9'
+        green='#90ceaa'
+        hover='#C6E7D2'
+        for file in "$theme_dir/waybar.theme" "$theme_css"; do
+            patch "$file" \
+                -e "s/${blue}/${green}/gI" \
+                -e "s/@define-color wb-hvr-bg ${green};/@define-color wb-hvr-bg ${hover};/I"
+        done
+        ;;
+esac
