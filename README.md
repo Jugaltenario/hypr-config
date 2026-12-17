@@ -588,8 +588,8 @@ The manual steps below are exactly what it automates.
   `SUPER + Shift + H/J/K/L` moves the focused window
 - `SUPER + Ctrl + L` — toggle dwindle/scrolling layout
 - `SUPER + Ctrl + K` — toggle keyboard layout (plain `SUPER + K` is focus up)
-- four-finger vertical swipe — switch workspaces (matches the vertical stack)
-- three-finger vertical swipe — open the overview; swipe down to close it
+- four-finger vertical swipe — open the overview; swipe back to close it
+- three-finger vertical swipe — switch workspaces (matches the vertical stack)
 - three-finger horizontal swipe — move focus to the window on the left/right
 - `SUPER + Shift + T` — theme picker
 - `SUPER + Alt + Up/Down` — next/previous theme

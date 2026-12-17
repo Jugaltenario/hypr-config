@@ -290,10 +290,10 @@ hl.config({
     },
 })
 
--- Four-finger vertical swipe switches workspaces (matches the vertical
+-- Three-finger vertical swipe switches workspaces (matches the vertical
 -- workspace animation). Horizontal three-finger swipes move window focus.
 hl.gesture({
-    fingers = 4,
+    fingers = 3,
     direction = "vertical",
     action = "workspace"
 })
@@ -374,9 +374,9 @@ if hl.plugin.scrolloverview then
         hl.bind("escape", hl.plugin.scrolloverview.overview("off"))
     end)
 
-    -- Three-finger vertical swipe opens the overview; swiping back closes it.
+    -- Four-finger vertical swipe opens the overview; swiping back closes it.
     -- The gesture toggles on begin, so up and down share one registration.
-    hl.plugin.scrolloverview.gesture({ fingers = 3, direction = "vertical" })
+    hl.plugin.scrolloverview.gesture({ fingers = 4, direction = "vertical" })
 end
 
 
