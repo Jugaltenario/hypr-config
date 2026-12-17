@@ -451,6 +451,75 @@ local function toggleSplit()
     return { ok = true }
 end
 
+-- In the scrolling layout, open selected apps at full column width.
+local function field(obj, name)
+    local t = type(obj)
+    if t ~= "table" and t ~= "userdata" then
+        return nil
+    end
+    local ok, value = pcall(function() return obj[name] end)
+    if ok then
+        return value
+    end
+    return nil
+end
+
+local function shouldMaximizeOnOpen(window)
+    -- Workspace layout can differ from the global default; check where the
+    -- window actually landed.
+    local ws = field(window, "workspace")
+        or (type(hl.get_active_workspace) == "function" and hl.get_active_workspace() or nil)
+    local layout = field(ws, "tiled_layout") or activeLayout()
+    if layout ~= "scrolling" then
+        return false
+    end
+
+    local cls = tostring(field(window, "class") or field(window, "initial_class") or ""):lower()
+    local title = tostring(field(window, "title") or field(window, "initial_title") or ""):lower()
+
+    if cls:match("brave") or cls:match("firefox") or cls:match("chromium") or cls:match("google%-chrome") then
+        return true
+    end
+    if cls == "spotify" or cls:match("^spotify") then
+        return true
+    end
+    if cls == "code" or cls == "code-oss" or cls == "code-url-handler" or cls == "codium" or cls:match("^code") then
+        return true
+    end
+    if cls == "com.mitchellh.ghostty" and title:match("nvim") then
+        return true
+    end
+
+    return false
+end
+
+if type(hl.on) == "function" then
+    -- Resize once per window. `window.active` fires with the window already
+    -- focused; `window.title` covers apps (e.g. nvim in Ghostty) whose title
+    -- only identifies them after they have started.
+    local handled = {}
+    local function maximizeSelected(window)
+        local addr = field(window, "address")
+        if not addr or handled[addr] or not field(window, "active") then
+            return
+        end
+        local ok, should = pcall(shouldMaximizeOnOpen, window)
+        if not ok or not should then
+            return
+        end
+        handled[addr] = true
+        hl.dispatch(hl.dsp.layout("colresize 1.0"))
+    end
+    hl.on("window.active", maximizeSelected)
+    hl.on("window.title", maximizeSelected)
+    hl.on("window.close", function(window)
+        local addr = field(window, "address")
+        if addr then
+            handled[addr] = nil
+        end
+    end)
+end
+
 
 -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminalLaunch), { description = "[Launcher|Apps] terminal emulator" })

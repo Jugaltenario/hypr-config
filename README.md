@@ -91,7 +91,9 @@ Synth Wave · Tokyo Night
 - **Window management** — Hyprland Lua config with dwindle and scrolling
   layouts, workspaces, scratchpad, rules, animations and media keys, plus a
   vertical workspace stack (<kbd>SUPER</kbd> + <kbd>Page Up/Down</kbd>) and the
-  Niri-style overview on <kbd>SUPER</kbd> + <kbd>O</kbd>.
+  Niri-style overview on <kbd>SUPER</kbd> + <kbd>O</kbd>. In scrolling layout,
+  browsers (Brave, Firefox, Chromium, Chrome), Spotify, VS Code/VSCodium and
+  Neovim in Ghostty open at full column width automatically.
 - **Waybar** — the mechabar layout and 90+ Luna themes, managed by
   `layout-menu`: it backs up the current files, swaps layout and style, keeps
   state in sync, reloads Waybar with `SIGUSR2` and rolls back on failure. The
