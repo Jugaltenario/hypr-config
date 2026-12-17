@@ -390,14 +390,97 @@ hl.bind(mainMod .. " + period", hl.dsp.layout("move +col"), { description = "[La
 hl.bind(mainMod .. " + comma", hl.dsp.layout("move -col"), { description = "[Layout Management] move column left" })
 
 -- Layout / window arrangement helpers -----------------------------------------
+local function field(obj, name)
+    local t = type(obj)
+    if t ~= "table" and t ~= "userdata" then
+        return nil
+    end
+    local ok, value = pcall(function() return obj[name] end)
+    if ok then
+        return value
+    end
+    return nil
+end
+
+-- Remember each layout's window boxes so toggling back restores where things
+-- were. geometryMemory[layout] = { [address] = {workspace, x, y, width, height} }
+local geometryMemory = { dwindle = {}, scrolling = {} }
+
+local function point(obj)
+    if type(obj) == "table" then
+        return tonumber(obj.x or obj[1]) or 0, tonumber(obj.y or obj[2]) or 0
+    end
+    if type(obj) == "userdata" then
+        local okx, x = pcall(function() return obj.x end)
+        local oky, y = pcall(function() return obj.y end)
+        return (okx and tonumber(x)) or 0, (oky and tonumber(y)) or 0
+    end
+    return 0, 0
+end
+
+local function rememberLayout(name)
+    local saved = {}
+    for _, window in ipairs(hl.get_windows({ mapped = true })) do
+        if not field(window, "hidden") then
+            local address = field(window, "address")
+            local workspace = field(window, "workspace")
+            local x, y = point(field(window, "at"))
+            local width, height = point(field(window, "size"))
+            if address and width > 0 and height > 0 then
+                saved[address] = {
+                    workspace = workspace and field(workspace, "id") or nil,
+                    x = x,
+                    y = y,
+                    width = width,
+                    height = height,
+                    fullscreen = (tonumber(field(window, "fullscreen") or 0) or 0) ~= 0,
+                }
+            end
+        end
+    end
+    geometryMemory[name] = saved
+end
+
+local function restoreLayout(name)
+    local saved = geometryMemory[name]
+    if not saved then
+        return
+    end
+    local live = {}
+    for _, window in ipairs(hl.get_windows({ mapped = true })) do
+        local address = field(window, "address")
+        if address then
+            live[address] = window
+        end
+    end
+    for address, box in pairs(saved) do
+        local window = live[address]
+        if window and not box.fullscreen then
+            local workspace = field(window, "workspace")
+            if not box.workspace or (workspace and field(workspace, "id") == box.workspace) then
+                pcall(function()
+                    hl.dispatch(hl.dsp.window.resize({ window = window, x = box.width, y = box.height, exact = true }))
+                    hl.dispatch(hl.dsp.window.move({ window = window, x = box.x, y = box.y, exact = true }))
+                end)
+            end
+        end
+    end
+end
+
 local function activeLayout()
     return hl.get_config("general:layout") or "dwindle"
 end
 
 local function toggleLayout()
-    local nextLayout = activeLayout() == "scrolling" and "dwindle" or "scrolling"
+    local current = activeLayout()
+    local nextLayout = current == "scrolling" and "dwindle" or "scrolling"
+    rememberLayout(current)
     hl.config({ general = { layout = nextLayout } })
     hl.exec_cmd("~/.config/hypr/scripts/layout-notify " .. nextLayout)
+    -- Replay the saved boxes once the new layout has settled.
+    hl.timer(function()
+        restoreLayout(nextLayout)
+    end, { timeout = 120, type = "oneshot" })
     return { ok = true }
 end
 
@@ -452,18 +535,6 @@ local function toggleSplit()
 end
 
 -- In the scrolling layout, open selected apps at full column width.
-local function field(obj, name)
-    local t = type(obj)
-    if t ~= "table" and t ~= "userdata" then
-        return nil
-    end
-    local ok, value = pcall(function() return obj[name] end)
-    if ok then
-        return value
-    end
-    return nil
-end
-
 local function shouldMaximizeOnOpen(window)
     -- Workspace layout can differ from the global default; check where the
     -- window actually landed.
@@ -516,6 +587,9 @@ if type(hl.on) == "function" then
         local addr = field(window, "address")
         if addr then
             handled[addr] = nil
+            for _, saved in pairs(geometryMemory) do
+                saved[addr] = nil
+            end
         end
     end)
 end

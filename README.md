@@ -93,7 +93,9 @@ Synth Wave · Tokyo Night
   vertical workspace stack (<kbd>SUPER</kbd> + <kbd>Page Up/Down</kbd>) and the
   Niri-style overview on <kbd>SUPER</kbd> + <kbd>O</kbd>. In scrolling layout,
   browsers (Brave, Firefox, Chromium, Chrome), Spotify, VS Code/VSCodium and
-  Neovim in Ghostty open at full column width automatically.
+  Neovim in Ghostty open at full column width automatically. Toggling layouts
+  with <kbd>SUPER</kbd> + <kbd>Ctrl</kbd> + <kbd>L</kbd> remembers each layout's
+  window sizes and positions and restores them when you switch back.
 - **Waybar** — the mechabar layout and 90+ Luna themes, managed by
   `layout-menu`: it backs up the current files, swaps layout and style, keeps
   state in sync, reloads Waybar with `SIGUSR2` and rolls back on failure. The
