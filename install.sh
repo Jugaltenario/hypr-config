@@ -7,9 +7,13 @@
 #   1. installs the Arch/CachyOS packages this configuration needs
 #   2. installs the upstream HyDE helper layer when it is missing
 #   3. backs up the targets it is about to overwrite
-#   4. copies the personal configs and the local HyDE overrides
+#   4. copies every config shipped in this repo and the local HyDE overrides
 #   5. replaces the /home/jp paths, adds wallpapers, applies the theme
 #   6. builds the ScrollOverview plugin and verifies the result
+#
+# Because the installer copies every repo item (except assets/hyde/apps) into
+# ~/.config, any config added to the repo is deployed automatically on a fresh
+# clone + install.
 #
 # Usage:
 #   bash install.sh                  # interactive, full install
@@ -411,6 +415,20 @@ backup_one() {
     run cp -a -- "$src" "$BACKUP_DIR/$rel"
 }
 
+# Repo items that are copied as ~/.config/<name>. Everything else is either
+# handled specially (hyde, applications, assets) or is repo metadata.
+repo_config_items() {
+    local item base
+    for item in "$REPO_DIR"/* "$REPO_DIR"/.[!.]* "$REPO_DIR"/..?*; do
+        [[ -e $item ]] || continue
+        base=$(basename -- "$item")
+        case "$base" in
+        .git | .gitignore | README.md | install.sh | assets | hyde | applications) continue ;;
+        esac
+        printf '%s\n' "$base"
+    done
+}
+
 backup_existing() {
     step "Back up existing files"
 
@@ -425,10 +443,10 @@ backup_existing() {
     fi
 
     local item
-    for item in hypr waybar rofi swaync ghostty fastfetch fish micro gtk-3.0 gtk-4.0 \
-        nwg-look autostart mimeapps.list cliamp; do
+    while IFS= read -r item; do
+        [[ -n $item ]] || continue
         backup_one "$CONFIG_HOME/$item"
-    done
+    done < <(repo_config_items)
 
     for item in \
         "$HOME/.local/bin/hyq" \
@@ -452,20 +470,18 @@ copy_configs() {
 
     run mkdir -p "$CONFIG_HOME" "$DATA_HOME"
 
+    # Copy every config directory/file the repo carries, so a fresh clone
+    # reproduces the full setup (including any future additions) without manual
+    # post-install steps.
     local item
-    for item in hypr waybar rofi swaync ghostty fastfetch fish micro \
-        gtk-3.0 gtk-4.0 nwg-look autostart cliamp; do
+    while IFS= read -r item; do
+        [[ -n $item ]] || continue
         if [[ ! -e $REPO_DIR/$item ]]; then
             warn "missing in repository: $item"
             continue
         fi
         run cp -a -- "$REPO_DIR/$item" "$CONFIG_HOME/" || fail "could not copy $item"
-    done
-
-    if [[ -f $REPO_DIR/mimeapps.list ]]; then
-        run cp -a -- "$REPO_DIR/mimeapps.list" "$CONFIG_HOME/mimeapps.list" ||
-            fail "could not copy mimeapps.list"
-    fi
+    done < <(repo_config_items)
 
     run mkdir -p "$DATA_HOME/applications"
     if [[ -d $REPO_DIR/applications ]]; then
@@ -539,6 +555,21 @@ copy_overrides() {
         fi
     fi
 
+    # Install repo-carried per-theme overrides (e.g. waybar.theme accent hooks)
+    # on top of the HyDE-installed themes.
+    if [[ -d $src/themes ]]; then
+        local theme_dir
+        for theme_dir in "$src"/themes/*; do
+            [[ -d $theme_dir ]] || continue
+            local name
+            name=$(basename -- "$theme_dir")
+            run mkdir -p "$CONFIG_HOME/hyde/themes/$name"
+            run cp -a -- "$theme_dir/." "$CONFIG_HOME/hyde/themes/$name/" ||
+                warn "could not copy theme override: $name"
+        done
+        ok "theme overrides installed"
+    fi
+
     if ((DRY_RUN == 0)); then
         local f
         for f in "$HOME/.local/bin/hyq" "$HOME/.local/bin/ghostty-launch" \
@@ -560,26 +591,15 @@ copy_overrides() {
 rewrite_home_path() {
     step "Replace /home/jp with $HOME"
 
-    local -a targets=(
-        "$CONFIG_HOME/hypr"
-        "$CONFIG_HOME/waybar"
-        "$CONFIG_HOME/rofi"
-        "$CONFIG_HOME/swaync"
-        "$CONFIG_HOME/ghostty"
-        "$CONFIG_HOME/fish"
-        "$CONFIG_HOME/fastfetch"
-        "$CONFIG_HOME/micro"
-        "$CONFIG_HOME/gtk-3.0"
-        "$CONFIG_HOME/gtk-4.0"
-        "$CONFIG_HOME/nwg-look"
-        "$CONFIG_HOME/autostart"
-        "$CONFIG_HOME/cliamp"
-        "$CONFIG_HOME/hyde"
-        "$CONFIG_HOME/mimeapps.list"
-        "$DATA_HOME/hyde"
-        "$DATA_HOME/applications"
-        "$STATE_HOME/hyde"
-    )
+    local -a targets=()
+    local item
+    while IFS= read -r item; do
+        [[ -n $item ]] && targets+=("$CONFIG_HOME/$item")
+    done < <(repo_config_items)
+    local extra
+    for extra in         "$CONFIG_HOME/hyde"         "$DATA_HOME/hyde"         "$DATA_HOME/applications"         "$STATE_HOME/hyde"; do
+        targets+=("$extra")
+    done
     local -a existing=()
     local path
 

@@ -1,0 +1,11 @@
+$HOME/.config/waybar/theme.css|${scrDir}/wbarconfgen.sh
+@define-color bar-bg rgba(31, 35, 40, 0.95);
+
+@define-color main-bg #101419;
+@define-color main-fg #90ceaa;
+
+@define-color wb-act-bg #90ceaa;
+@define-color wb-act-fg #1f2328;
+
+@define-color wb-hvr-bg #C6E7D2;
+@define-color wb-hvr-fg #1f2328;
