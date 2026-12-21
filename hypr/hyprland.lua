@@ -557,7 +557,9 @@ local function shouldMaximizeOnOpen(window)
     if cls == "code" or cls == "code-oss" or cls == "code-url-handler" or cls == "codium" or cls:match("^code") then
         return true
     end
-    if cls == "com.mitchellh.ghostty" and title:match("nvim") then
+    -- Neovim advertises itself in the terminal title (nvim/lua/config/options.lua)
+    -- so it can be recognised inside a Ghostty window.
+    if (cls == "com.mitchellh.ghostty" or cls == "kitty") and title:match("nvim") then
         return true
     end
 
@@ -565,20 +567,29 @@ local function shouldMaximizeOnOpen(window)
 end
 
 if type(hl.on) == "function" then
-    -- Resize once per window. `window.active` fires with the window already
-    -- focused; `window.title` covers apps (e.g. nvim in Ghostty) whose title
-    -- only identifies them after they have started.
-    local handled = {}
+    -- Resize when a matching app gains focus or changes its title. `window.title`
+    -- covers apps (e.g. nvim in Ghostty) whose title only identifies them after
+    -- they have started. Remember the current match state so title updates from
+    -- an app that is already full width do not resize it again, while a later
+    -- Neovim session in the same terminal can still open at full width.
+    local matched = {}
     local function maximizeSelected(window)
         local addr = field(window, "address")
-        if not addr or handled[addr] or not field(window, "active") then
+        if not addr then
             return
         end
         local ok, should = pcall(shouldMaximizeOnOpen, window)
-        if not ok or not should then
+        if not ok then
             return
         end
-        handled[addr] = true
+        if not should then
+            matched[addr] = nil
+            return
+        end
+        if matched[addr] or not field(window, "active") then
+            return
+        end
+        matched[addr] = true
         hl.dispatch(hl.dsp.layout("colresize 1.0"))
     end
     hl.on("window.active", maximizeSelected)
@@ -586,7 +597,7 @@ if type(hl.on) == "function" then
     hl.on("window.close", function(window)
         local addr = field(window, "address")
         if addr then
-            handled[addr] = nil
+            matched[addr] = nil
             for _, saved in pairs(geometryMemory) do
                 saved[addr] = nil
             end
