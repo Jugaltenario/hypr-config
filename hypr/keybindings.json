@@ -1,7 +1,7 @@
 {
   "title": "Hyprland Keybindings",
-  "eyebrow": "LIVE HYPRCTL BINDS · HYPRLAND 0.57.2 · 2026-12-13",
-  "subtitle": "Every active shortcut (196 binds). Hold Super, then press the keys shown. Generated from the running Hyprland config.",
+  "eyebrow": "LIVE HYPRCTL BINDS · HYPRLAND 0.57.2 · 2026-12-21",
+  "subtitle": "Every active shortcut (201 binds). Hold Super, then press the keys shown. Generated from the running Hyprland config.",
   "footer": "~/.config/hypr/keybindings.json · regenerate with gen-all-keybinds.py",
   "categories": [
     {
@@ -290,6 +290,42 @@
         {
           "keys": [
             "Super",
+            "H"
+          ],
+          "desc": "move focus left"
+        },
+        {
+          "keys": [
+            "Super",
+            "J"
+          ],
+          "desc": "move focus down"
+        }
+      ],
+      "count": 10
+    },
+    {
+      "id": "window-management-3",
+      "name": "Window Management (3/3)",
+      "accent": "teal",
+      "binds": [
+        {
+          "keys": [
+            "Super",
+            "K"
+          ],
+          "desc": "move focus up"
+        },
+        {
+          "keys": [
+            "Super",
+            "L"
+          ],
+          "desc": "move focus right"
+        },
+        {
+          "keys": [
+            "Super",
             "←"
           ],
           "desc": "move focus left"
@@ -300,15 +336,7 @@
             "→"
           ],
           "desc": "move focus right"
-        }
-      ],
-      "count": 10
-    },
-    {
-      "id": "window-management-3",
-      "name": "Window Management (3/3)",
-      "accent": "teal",
-      "binds": [
+        },
         {
           "keys": [
             "Super",
@@ -332,7 +360,7 @@
           "desc": "lock session"
         }
       ],
-      "count": 3
+      "count": 7
     },
     {
       "id": "window-management-group-navigation",
@@ -346,17 +374,9 @@
             "H"
           ],
           "desc": "change active group backwards"
-        },
-        {
-          "keys": [
-            "Super",
-            "Ctrl",
-            "L"
-          ],
-          "desc": "change active group forwards"
         }
       ],
-      "count": 2
+      "count": 1
     },
     {
       "id": "window-management-alt-tab-window-switcher",
@@ -1304,21 +1324,6 @@
       "count": 3
     },
     {
-      "id": "layout-management-dwindle",
-      "name": "Layout Management · Dwindle",
-      "accent": "lavender",
-      "binds": [
-        {
-          "keys": [
-            "Super",
-            "J"
-          ],
-          "desc": "toggle split"
-        }
-      ],
-      "count": 1
-    },
-    {
       "id": "layout-management",
       "name": "Layout Management",
       "accent": "lavender",
@@ -1340,6 +1345,7 @@
         {
           "keys": [
             "Super",
+            "Ctrl",
             "L"
           ],
           "desc": "toggle dwindle/scrolling"
@@ -1360,13 +1366,6 @@
       "name": "Utilities (1/2)",
       "accent": "peach",
       "binds": [
-        {
-          "keys": [
-            "Super",
-            "K"
-          ],
-          "desc": "toggle keyboard layout"
-        },
         {
           "keys": [
             "Super",
@@ -1421,6 +1420,14 @@
             "A"
           ],
           "desc": "image to ASCII art"
+        },
+        {
+          "keys": [
+            "Super",
+            "Ctrl",
+            "K"
+          ],
+          "desc": "toggle keyboard layout"
         },
         {
           "keys": [
@@ -1608,12 +1615,6 @@
       "binds": [
         {
           "keys": [
-            "Next track"
-          ],
-          "desc": "next media"
-        },
-        {
-          "keys": [
             "Super",
             "Ctrl",
             "M"
@@ -1637,9 +1638,36 @@
             "Previous track"
           ],
           "desc": "previous track"
+        },
+        {
+          "keys": [
+            "Next track"
+          ],
+          "desc": "next track"
+        },
+        {
+          "keys": [
+            "Alt",
+            "Space"
+          ],
+          "desc": "play / pause (Alt+Space)"
+        },
+        {
+          "keys": [
+            "Alt",
+            ","
+          ],
+          "desc": "previous track (Alt+,)"
+        },
+        {
+          "keys": [
+            "Alt",
+            "."
+          ],
+          "desc": "next track (Alt+.)"
         }
       ],
-      "count": 5
+      "count": 8
     },
     {
       "id": "hardware-controls-brightness",
@@ -1670,31 +1698,31 @@
           "keys": [
             "←"
           ],
-          "desc": "function: 0x5579b79fe320"
+          "desc": "function: 0x56478bdd8c70"
         },
         {
           "keys": [
             "→"
           ],
-          "desc": "function: 0x5579b7364960"
+          "desc": "function: 0x56478bbcdce0"
         },
         {
           "keys": [
             "↑"
           ],
-          "desc": "function: 0x5579b72f6410"
+          "desc": "function: 0x56478b298270"
         },
         {
           "keys": [
             "↓"
           ],
-          "desc": "function: 0x5579b6063420"
+          "desc": "function: 0x56478b8e5310"
         },
         {
           "keys": [
             "Esc"
           ],
-          "desc": "function: 0x5579b7330bb0"
+          "desc": "function: 0x56478babd7f0"
         }
       ],
       "count": 5

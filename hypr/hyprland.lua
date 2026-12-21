@@ -771,6 +771,16 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"),
     { locked = true, description = "[Hardware Controls|Media] play / pause" })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"),
     { locked = true, description = "[Hardware Controls|Media] previous track" })
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"),
+    { locked = true, description = "[Hardware Controls|Media] next track" })
+
+-- Pause / resume the active media player from anywhere.
+hl.bind("ALT + SPACE", hl.dsp.exec_cmd("playerctl play-pause"),
+    { description = "[Hardware Controls|Media] play / pause (Alt+Space)" })
+hl.bind("ALT + comma", hl.dsp.exec_cmd("playerctl previous"),
+    { description = "[Hardware Controls|Media] previous track (Alt+,)" })
+hl.bind("ALT + period", hl.dsp.exec_cmd("playerctl next"),
+    { description = "[Hardware Controls|Media] next track (Alt+.)" })
 
 -- Screenshot keybindings (Hyprshot)
 
