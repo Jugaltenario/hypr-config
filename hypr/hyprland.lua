@@ -159,10 +159,16 @@ decoration = {
     },
 
     scrolling = {
+        fullscreen_on_one_column = true,
+        column_width = 0.5,
+        focus_fit_method = 1,
+        follow_focus = 1,
+        follow_min_visible = 0.4,
+        explicit_column_widths = "0.333, 0.5, 0.667, 1.0",
+        wrap_focus = true,
         -- Keep swapcol at the edges so "dock to far left" can loop safely.
         wrap_swapcol = false,
         direction = "right",
-        fullscreen_on_one_column = false,
     },
 })
 
@@ -223,6 +229,8 @@ hl.animation({ leaf = "zoomFactor",    enabled = true,  speed = 7,    bezier = "
 hl.config({
     dwindle = {
         preserve_split = true, -- You probably want this
+        default_split_ratio = 1.0,
+        use_active_for_splits = false,
     },
 })
 
@@ -234,11 +242,6 @@ hl.config({
 })
 
 -- See https://wiki.hypr.land/configuring/layouts/scrolling-layout/ for more
-hl.config({
-    scrolling = {
-        fullscreen_on_one_column = true,
-    },
-})
 
 ----------------
 ---
@@ -402,9 +405,20 @@ local function field(obj, name)
     return nil
 end
 
--- Remember each layout's window boxes so toggling back restores where things
--- were. geometryMemory[layout] = { [address] = {workspace, x, y, width, height} }
-local geometryMemory = { dwindle = {}, scrolling = {} }
+local function activeLayout()
+    return hl.get_config("general:layout") or "dwindle"
+end
+
+-- Layout switching. Tiled geometry belongs to the active layout: replaying
+-- pixel boxes from one tiled layout into another corrupts split ratios and
+-- scroll tape positions. Remember floating geometry, and for scrolling keep a
+-- semantic snapshot (columns, window order, widths, row shares, scroll offset
+-- and focused window) that can be rebuilt with scrolling layout dispatchers.
+local floatingGeometry = {}
+local scrollingSnapshots = {}
+local pendingScrolling = {}
+local restoringScrolling = false
+local layoutGeneration = 0
 
 local function point(obj)
     if type(obj) == "table" then
@@ -418,34 +432,137 @@ local function point(obj)
     return 0, 0
 end
 
-local function rememberLayout(name)
+local function configGaps(name)
+    local value = hl.get_config(name)
+    return {
+        top = tonumber(field(value, "top")) or 0,
+        right = tonumber(field(value, "right")) or 0,
+        bottom = tonumber(field(value, "bottom")) or 0,
+        left = tonumber(field(value, "left")) or 0,
+    }
+end
+
+local function monitorMetrics(monitor)
+    if not monitor then
+        return nil
+    end
+    local reserved = field(monitor, "reserved") or {}
+    local gapsOut = configGaps("general:gaps_out")
+    local gapsIn = configGaps("general:gaps_in")
+    local border = tonumber(hl.get_config("general:border_size")) or 2
+    local reservedLeft = tonumber(field(reserved, "left")) or 0
+    local reservedRight = tonumber(field(reserved, "right")) or 0
+    local reservedTop = tonumber(field(reserved, "top")) or 0
+    local reservedBottom = tonumber(field(reserved, "bottom")) or 0
+    local monitorX = tonumber(field(monitor, "x")) or 0
+    local monitorY = tonumber(field(monitor, "y")) or 0
+    local monitorWidth = tonumber(field(monitor, "width")) or 0
+    local monitorHeight = tonumber(field(monitor, "height")) or 0
+    return {
+        monitorX = monitorX,
+        monitorY = monitorY,
+        usableW = math.max(1, monitorWidth - reservedLeft - reservedRight - gapsOut.left - gapsOut.right),
+        usableH = math.max(1, monitorHeight - reservedTop - reservedBottom - gapsOut.top - gapsOut.bottom),
+        workX = monitorX + reservedLeft + gapsOut.left,
+        workY = monitorY + reservedTop + gapsOut.top,
+        gapsIn = gapsIn,
+        gapsOut = gapsOut,
+        border = border,
+    }
+end
+
+local function scrollDirection()
+    local direction = tostring(hl.get_config("scrolling:direction") or "right")
+    if direction ~= "left" and direction ~= "down" and direction ~= "up" then
+        direction = "right"
+    end
+    return direction
+end
+
+-- Fraction of the scrolling column's height used by each row. The goal box
+-- includes borders and gaps between rows; strip those back off before
+-- normalising so the result matches the layout's target sizes.
+local function captureRowFractions(windows, metrics)
+    local count = #windows
+    local raw = {}
+    local total = 0
+    for i, window in ipairs(windows) do
+        local _, height = point(field(window, "size"))
+        local value = height + 2 * metrics.border
+        if i > 1 then
+            value = value + metrics.gapsIn.top
+        end
+        if i < count then
+            value = value + metrics.gapsIn.bottom
+        end
+        value = math.max(1, value)
+        raw[i] = value
+        total = total + value
+    end
+    local fractions = {}
+    for i = 1, count do
+        fractions[i] = total > 0 and raw[i] / total or 1 / count
+    end
+    return fractions
+end
+
+-- Estimate the tape offset from the goal positions of one sample window per
+-- column. Offsets are averaged over all columns to reduce integer rounding.
+local function computeOffset(direction, metrics, columns)
+    if not metrics or #columns == 0 then
+        return nil
+    end
+    local fullOnOne = hl.get_config("scrolling:fullscreen_on_one_column")
+    local singleFull = (fullOnOne == true or fullOnOne == 1) and #columns == 1
+    local horizontal = direction == "right" or direction == "left"
+    local usablePrimary = horizontal and metrics.usableW or metrics.usableH
+    local base = horizontal
+        and (metrics.workX + metrics.gapsIn.left + metrics.border)
+        or (metrics.workY + metrics.gapsIn.top + metrics.border)
+    local totalOffset = 0
+    local samples = 0
+    local sumPrevious = 0
+    for _, column in ipairs(columns) do
+        local window = column.window
+        local width = tonumber(column.width) or 0.5
+        if window then
+            local stripSize = singleFull and usablePrimary or usablePrimary * width
+            local atX, atY = point(field(window, "at"))
+            local actual = horizontal and atX or atY
+            local offset
+            if direction == "right" or direction == "down" then
+                offset = (base + sumPrevious) - actual
+            else
+                offset = actual - (base + usablePrimary - sumPrevious - stripSize)
+            end
+            totalOffset = totalOffset + offset
+            samples = samples + 1
+        end
+        sumPrevious = sumPrevious + usablePrimary * width
+    end
+    if samples == 0 then
+        return nil
+    end
+    return totalOffset / samples
+end
+
+local function captureFloatingGeometry()
     local saved = {}
     for _, window in ipairs(hl.get_windows({ mapped = true })) do
-        if not field(window, "hidden") then
+        if field(window, "floating") and not field(window, "hidden") then
+            local fullscreen = tonumber(field(window, "fullscreen") or 0) or 0
             local address = field(window, "address")
-            local workspace = field(window, "workspace")
             local x, y = point(field(window, "at"))
             local width, height = point(field(window, "size"))
-            if address and width > 0 and height > 0 then
-                saved[address] = {
-                    workspace = workspace and field(workspace, "id") or nil,
-                    x = x,
-                    y = y,
-                    width = width,
-                    height = height,
-                    fullscreen = (tonumber(field(window, "fullscreen") or 0) or 0) ~= 0,
-                }
+            if fullscreen == 0 and address and width > 0 and height > 0 then
+                saved[address] = { x = x, y = y, width = width, height = height }
             end
         end
     end
-    geometryMemory[name] = saved
+    floatingGeometry = saved
 end
 
-local function restoreLayout(name)
-    local saved = geometryMemory[name]
-    if not saved then
-        return
-    end
+local function restoreFloatingGeometry()
     local live = {}
     for _, window in ipairs(hl.get_windows({ mapped = true })) do
         local address = field(window, "address")
@@ -453,11 +570,11 @@ local function restoreLayout(name)
             live[address] = window
         end
     end
-    for address, box in pairs(saved) do
+    for address, box in pairs(floatingGeometry) do
         local window = live[address]
-        if window and not box.fullscreen then
-            local workspace = field(window, "workspace")
-            if not box.workspace or (workspace and field(workspace, "id") == box.workspace) then
+        if window and field(window, "floating") then
+            local fullscreen = tonumber(field(window, "fullscreen") or 0) or 0
+            if fullscreen == 0 then
                 pcall(function()
                     hl.dispatch(hl.dsp.window.resize({ window = window, x = box.width, y = box.height, exact = true }))
                     hl.dispatch(hl.dsp.window.move({ window = window, x = box.x, y = box.y, exact = true }))
@@ -467,21 +584,549 @@ local function restoreLayout(name)
     end
 end
 
-local function activeLayout()
-    return hl.get_config("general:layout") or "dwindle"
+local function captureScrollingWorkspace(workspace)
+    local workspaceId = tonumber(field(workspace, "id"))
+    if not workspaceId or field(workspace, "special") then
+        return nil
+    end
+    local columnMap = {}
+    for _, window in ipairs(hl.get_windows({ mapped = true })) do
+        local windowWorkspace = field(window, "workspace")
+        if windowWorkspace and tonumber(field(windowWorkspace, "id")) == workspaceId
+            and not field(window, "hidden") and not field(window, "floating") then
+            local layout = field(window, "layout")
+            local column = layout and layout.name == "scrolling" and layout.column or nil
+            local columnIndex = column and tonumber(field(column, "index"))
+            if columnIndex then
+                local entry = columnMap[columnIndex]
+                if not entry then
+                    entry = { index = columnIndex, width = 0.5, windows = {} }
+                    columnMap[columnIndex] = entry
+                end
+                local rowIndex = tonumber(field(layout, "index_in_column")) or 0
+                entry.windows[rowIndex + 1] = window
+                entry.width = tonumber(field(column, "width")) or entry.width
+            end
+        end
+    end
+    local indices = {}
+    for index in pairs(columnMap) do
+        indices[#indices + 1] = index
+    end
+    table.sort(indices)
+    local columns = {}
+    for _, index in ipairs(indices) do
+        local entry = columnMap[index]
+        local rowIndices = {}
+        for rowIndex in pairs(entry.windows) do
+            rowIndices[#rowIndices + 1] = rowIndex
+        end
+        table.sort(rowIndices)
+        local ordered = {}
+        for _, rowIndex in ipairs(rowIndices) do
+            local window = entry.windows[rowIndex]
+            if window then
+                ordered[#ordered + 1] = window
+            end
+        end
+        if #ordered > 0 then
+            local monitor = field(ordered[1], "monitor") or hl.get_active_monitor()
+            local metrics = monitorMetrics(monitor)
+            local fractions = captureRowFractions(ordered, metrics)
+            local column = {
+                width = math.max(0.05, math.min(1.0, entry.width)),
+                windows = {},
+                measure = { window = ordered[1], width = entry.width },
+            }
+            for i, window in ipairs(ordered) do
+                column.windows[#column.windows + 1] = {
+                    address = field(window, "address"),
+                    row = fractions[i],
+                }
+            end
+            columns[#columns + 1] = column
+        end
+    end
+    if #columns == 0 then
+        return nil
+    end
+    local direction = scrollDirection()
+    local measureColumns = {}
+    for _, column in ipairs(columns) do
+        measureColumns[#measureColumns + 1] = column.measure
+    end
+    local sampleWindow = columns[1].measure.window
+    local sampleMonitor = field(sampleWindow, "monitor") or hl.get_active_monitor()
+    local offset = computeOffset(direction, monitorMetrics(sampleMonitor), measureColumns) or 0
+    local focusAddress = nil
+    local active = hl.get_active_window()
+    if active then
+        local activeWorkspace = field(active, "workspace")
+        if activeWorkspace and tonumber(field(activeWorkspace, "id")) == workspaceId then
+            focusAddress = field(active, "address")
+        end
+    end
+    if not focusAddress then
+        local lastWindow = field(workspace, "last_window")
+        if lastWindow then
+            local lastWorkspace = field(lastWindow, "workspace")
+            if lastWorkspace and tonumber(field(lastWorkspace, "id")) == workspaceId then
+                focusAddress = field(lastWindow, "address")
+            end
+        end
+    end
+    return {
+        columns = columns,
+        focus = focusAddress,
+        offset = offset,
+        direction = direction,
+    }
+end
+
+local function captureAllScrollingSnapshots()
+    local saved = {}
+    for _, workspace in ipairs(hl.get_workspaces()) do
+        local workspaceId = tonumber(field(workspace, "id"))
+        local layout = tostring(field(workspace, "tiled_layout") or "")
+        if workspaceId and layout == "scrolling" and not field(workspace, "special") then
+            local snapshot = captureScrollingWorkspace(workspace)
+            if snapshot then
+                saved[workspaceId] = snapshot
+            end
+        end
+    end
+    return saved
+end
+
+-- Current scrolling columns for a workspace, ordered left-to-right (or
+-- top-to-bottom for vertical scrolling), with windows ordered top-to-bottom.
+local function workspaceColumnMap(workspaceId)
+    local columnMap = {}
+    for _, window in ipairs(hl.get_windows({ mapped = true })) do
+        local windowWorkspace = field(window, "workspace")
+        if windowWorkspace and tonumber(field(windowWorkspace, "id")) == workspaceId
+            and not field(window, "hidden") and not field(window, "floating") then
+            local layout = field(window, "layout")
+            local column = layout and layout.name == "scrolling" and layout.column or nil
+            local columnIndex = column and tonumber(field(column, "index"))
+            if columnIndex then
+                local entry = columnMap[columnIndex]
+                if not entry then
+                    entry = {
+                        index = columnIndex,
+                        width = tonumber(field(column, "width")) or 0.5,
+                        entries = {},
+                        window = window,
+                    }
+                    columnMap[columnIndex] = entry
+                end
+                local rowIndex = tonumber(field(layout, "index_in_column")) or 0
+                entry.entries[rowIndex + 1] = window
+                entry.width = tonumber(field(column, "width")) or entry.width
+                if rowIndex == 0 then
+                    entry.window = window
+                end
+            end
+        end
+    end
+    local columns = {}
+    for _, entry in pairs(columnMap) do
+        local rowIndices = {}
+        for rowIndex in pairs(entry.entries) do
+            rowIndices[#rowIndices + 1] = rowIndex
+        end
+        table.sort(rowIndices)
+        entry.windows = {}
+        for _, rowIndex in ipairs(rowIndices) do
+            entry.windows[#entry.windows + 1] = entry.entries[rowIndex]
+        end
+        columns[#columns + 1] = entry
+    end
+    table.sort(columns, function(a, b) return a.index < b.index end)
+    return columns
+end
+
+local function measureWorkspaceOffset(workspaceId, direction)
+    local columns = workspaceColumnMap(workspaceId)
+    if #columns == 0 then
+        return nil
+    end
+    local measureColumns = {}
+    for _, column in ipairs(columns) do
+        measureColumns[#measureColumns + 1] = { window = column.window, width = column.width }
+    end
+    local monitor = field(columns[1].window, "monitor") or hl.get_active_monitor()
+    return computeOffset(direction, monitorMetrics(monitor), measureColumns)
+end
+
+local function focusWindowObject(window)
+    if window then
+        pcall(function()
+            hl.dispatch(hl.dsp.focus({ window = window }))
+        end)
+    end
+end
+
+local function restoreGroupRows(group, metrics)
+    local windows = group.windows
+    local count = #windows
+    if count < 2 or not metrics then
+        return
+    end
+    local desired = {}
+    local total = 0
+    for i = 1, count do
+        local fraction = group.rows and tonumber(group.rows[i])
+        if not fraction then
+            return
+        end
+        desired[i] = fraction
+        total = total + fraction
+    end
+    if total <= 0 then
+        return
+    end
+    for i = 1, count do
+        desired[i] = desired[i] / total
+        if desired[i] < 0.1 - 0.0001 then
+            return
+        end
+    end
+
+    local current = captureRowFractions(windows, metrics)
+    local flows = {}
+    local prefix = 0
+    for boundary = 1, count - 1 do
+        prefix = prefix + (current[boundary] - desired[boundary])
+        flows[boundary] = prefix
+    end
+
+    -- Relative y-resize of row i (i > 1) transfers height between row i-1
+    -- and row i. Move all surpluses to the right, then deficits back left;
+    -- this keeps every intermediate row at or above the 10% minimum.
+    local function apply(boundary, amount)
+        if math.abs(amount) < 0.0005 then
+            return
+        end
+        local window = windows[boundary + 1]
+        local deltaPx = amount * metrics.usableH
+        hl.dispatch(hl.dsp.window.resize({ window = window, x = 0, y = deltaPx, relative = true }))
+        current[boundary] = current[boundary] - amount
+        current[boundary + 1] = current[boundary + 1] + amount
+    end
+    for boundary = 1, count - 1 do
+        if flows[boundary] > 0.0005 then
+            apply(boundary, flows[boundary])
+        end
+    end
+    for boundary = count - 1, 1, -1 do
+        if flows[boundary] < -0.0005 then
+            apply(boundary, flows[boundary])
+        end
+    end
+end
+
+local function restoreScrollingWorkspace(workspaceId)
+    local snapshot = pendingScrolling[workspaceId]
+    if not snapshot then
+        return true
+    end
+    if activeLayout() ~= "scrolling" then
+        return false
+    end
+    local workspace = nil
+    for _, candidate in ipairs(hl.get_workspaces()) do
+        if tonumber(field(candidate, "id")) == workspaceId then
+            workspace = candidate
+            break
+        end
+    end
+    if not workspace then
+        pendingScrolling[workspaceId] = nil
+        return false
+    end
+    if tostring(field(workspace, "tiled_layout") or "") ~= "scrolling" then
+        return false
+    end
+
+    local activeWorkspace = hl.get_active_workspace()
+    local activeWorkspaceId = activeWorkspace and tonumber(field(activeWorkspace, "id"))
+    if activeWorkspaceId ~= workspaceId then
+        pcall(function()
+            hl.dispatch(hl.dsp.focus({ workspace = workspaceId }))
+        end)
+    end
+
+    local live = {}
+    for _, window in ipairs(hl.get_windows({ mapped = true })) do
+        local windowWorkspace = field(window, "workspace")
+        if windowWorkspace and tonumber(field(windowWorkspace, "id")) == workspaceId
+            and not field(window, "hidden") and not field(window, "floating") then
+            local layout = field(window, "layout")
+            if layout and layout.name == "scrolling" then
+                live[#live + 1] = window
+            end
+        end
+    end
+    if #live == 0 then
+        pendingScrolling[workspaceId] = nil
+        return true
+    end
+    local liveByAddress = {}
+    for _, window in ipairs(live) do
+        local address = field(window, "address")
+        if address then
+            liveByAddress[address] = window
+        end
+    end
+
+    local groups = {}
+    local flat = {}
+    local seen = {}
+    for _, column in ipairs(snapshot.columns or {}) do
+        local groupWindows = {}
+        local groupRows = {}
+        for _, entry in ipairs(column.windows or {}) do
+            local address = type(entry) == "table" and entry.address or entry
+            local rowFraction = type(entry) == "table" and tonumber(entry.row) or nil
+            local window = address and liveByAddress[address]
+            if window and not seen[address] then
+                seen[address] = true
+                groupWindows[#groupWindows + 1] = window
+                groupRows[#groupRows + 1] = rowFraction
+            end
+        end
+        if #groupWindows > 0 then
+            local group = {
+                windows = groupWindows,
+                rows = groupRows,
+                width = math.max(0.05, math.min(1.0, tonumber(column.width) or 0.5)),
+            }
+            groups[#groups + 1] = group
+            for _, window in ipairs(groupWindows) do
+                flat[#flat + 1] = window
+            end
+        end
+    end
+    -- Windows that appeared while the workspace was in dwindle keep a column
+    -- of their own at the end instead of being dropped.
+    for _, window in ipairs(live) do
+        local address = field(window, "address")
+        if address and not seen[address] then
+            seen[address] = true
+            local width = 0.5
+            local layout = field(window, "layout")
+            local column = layout and layout.column
+            if column and tonumber(field(column, "width")) then
+                width = tonumber(field(column, "width"))
+            end
+            local group = {
+                windows = { window },
+                rows = { nil },
+                width = math.max(0.05, math.min(1.0, width)),
+            }
+            groups[#groups + 1] = group
+            flat[#flat + 1] = window
+        end
+    end
+    if #flat == 0 then
+        pendingScrolling[workspaceId] = nil
+        return true
+    end
+
+    -- Rebuilding focuses many windows. Disable focus-follow scrolling while
+    -- doing so, then restore the user's setting after the tape is placed.
+    local savedFollowFocus = hl.get_config("scrolling:follow_focus")
+    if savedFollowFocus == nil then
+        savedFollowFocus = 1
+    end
+    local changedFollowFocus = false
+    if savedFollowFocus ~= 0 then
+        pcall(function()
+            hl.config({ scrolling = { follow_focus = 0 } })
+            changedFollowFocus = true
+        end)
+    end
+
+    local ok, err = pcall(function()
+        -- 1. Split every multi-window column into single-window columns.
+        local maxOperations = #flat * #flat + 32
+        for _ = 1, maxOperations do
+            local columns = workspaceColumnMap(workspaceId)
+            local victim = nil
+            for _, column in ipairs(columns) do
+                if #column.windows > 1 then
+                    victim = column.windows[#column.windows]
+                    break
+                end
+            end
+            if not victim then
+                break
+            end
+            focusWindowObject(victim)
+            hl.dispatch(hl.dsp.layout("consume_or_expel next"))
+        end
+
+        -- 2. Bubble the single-window columns into the saved flat order.
+        for desiredIndex, target in ipairs(flat) do
+            focusWindowObject(target)
+            local wanted = desiredIndex - 1
+            for _ = 1, #flat + 2 do
+                local layout = field(target, "layout")
+                local column = layout and layout.column
+                local currentIndex = column and tonumber(field(column, "index"))
+                if not currentIndex or currentIndex == wanted then
+                    break
+                end
+                if currentIndex > wanted then
+                    hl.dispatch(hl.dsp.layout("swapcol l"))
+                else
+                    hl.dispatch(hl.dsp.layout("swapcol r"))
+                end
+            end
+        end
+
+        -- 3. Merge each saved column's windows top-to-bottom. Columns are
+        -- already in flat order, so consuming from the next column appends
+        -- the following window of the same saved column at the bottom.
+        for _, group in ipairs(groups) do
+            focusWindowObject(group.windows[1])
+            for _ = 2, #group.windows do
+                hl.dispatch(hl.dsp.layout("consume"))
+            end
+        end
+
+        -- 4. Restore column widths.
+        for _, group in ipairs(groups) do
+            focusWindowObject(group.windows[1])
+            hl.dispatch(hl.dsp.layout(string.format("colresize %.6f", group.width)))
+        end
+
+        -- 5. Restore custom row shares when they are representable.
+        for _, group in ipairs(groups) do
+            if #group.windows > 1 then
+                local monitor = field(group.windows[1], "monitor") or hl.get_active_monitor()
+                restoreGroupRows(group, monitorMetrics(monitor))
+            end
+        end
+
+        -- 6. Restore the scroll offset, then the focused window. With
+        -- follow_focus temporarily off, focusing the target leaves the tape
+        -- where the snapshot had it.
+        local direction = snapshot.direction or scrollDirection()
+        local targetOffset = tonumber(snapshot.offset) or 0
+        for _ = 1, 2 do
+            local currentOffset = measureWorkspaceOffset(workspaceId, direction)
+            if not currentOffset then
+                break
+            end
+            local difference = targetOffset - currentOffset
+            if math.abs(difference) < 0.9 then
+                break
+            end
+            -- layoutMsg "move <n>" calls adjustOffset(-n).
+            hl.dispatch(hl.dsp.layout(string.format("move %.4f", -difference)))
+        end
+        local focusWindow = snapshot.focus and liveByAddress[snapshot.focus] or nil
+        if not focusWindow then
+            focusWindow = groups[1] and groups[1].windows[1] or flat[1]
+        end
+        focusWindowObject(focusWindow)
+    end)
+
+    if changedFollowFocus then
+        pcall(function()
+            hl.config({ scrolling = { follow_focus = savedFollowFocus } })
+        end)
+    end
+    if not ok then
+        print("hyprland: failed to restore scrolling layout: " .. tostring(err))
+    end
+    pendingScrolling[workspaceId] = nil
+    return ok
+end
+
+local function restorePendingForActiveWorkspace()
+    if restoringScrolling or activeLayout() ~= "scrolling" then
+        return
+    end
+    local activeWorkspace = hl.get_active_workspace()
+    local workspaceId = activeWorkspace and tonumber(field(activeWorkspace, "id"))
+    if not workspaceId or not pendingScrolling[workspaceId] then
+        return
+    end
+    restoringScrolling = true
+    local ok, err = pcall(restoreScrollingWorkspace, workspaceId)
+    restoringScrolling = false
+    if not ok then
+        print("hyprland: failed to restore scrolling layout: " .. tostring(err))
+    end
+end
+
+local function settleLayout(target, generation, attempt)
+    if generation ~= layoutGeneration or activeLayout() ~= target then
+        return
+    end
+    local activeWorkspace = hl.get_active_workspace()
+    local workspaceLayout = activeWorkspace and tostring(field(activeWorkspace, "tiled_layout") or "") or ""
+    if workspaceLayout ~= target and attempt < 6 then
+        hl.timer(function()
+            pcall(settleLayout, target, generation, attempt + 1)
+        end, { timeout = 80, type = "oneshot" })
+        return
+    end
+    restoreFloatingGeometry()
+    if target == "scrolling" then
+        pendingScrolling = {}
+        for workspaceId, snapshot in pairs(scrollingSnapshots) do
+            pendingScrolling[workspaceId] = snapshot
+        end
+        restorePendingForActiveWorkspace()
+    end
 end
 
 local function toggleLayout()
     local current = activeLayout()
     local nextLayout = current == "scrolling" and "dwindle" or "scrolling"
-    rememberLayout(current)
+    captureFloatingGeometry()
+    if current == "scrolling" then
+        scrollingSnapshots = captureAllScrollingSnapshots()
+    end
+    layoutGeneration = layoutGeneration + 1
+    local generation = layoutGeneration
     hl.config({ general = { layout = nextLayout } })
     hl.exec_cmd("~/.config/hypr/scripts/layout-notify " .. nextLayout)
-    -- Replay the saved boxes once the new layout has settled.
+    -- Rebuild the scrolling arrangement once the new layout has settled.
     hl.timer(function()
-        restoreLayout(nextLayout)
+        pcall(settleLayout, nextLayout, generation, 0)
     end, { timeout = 120, type = "oneshot" })
     return { ok = true }
+end
+
+if type(hl.on) == "function" then
+    hl.on("workspace.active", function(workspace)
+        if restoringScrolling or activeLayout() ~= "scrolling" then
+            return
+        end
+        local workspaceId = workspace and tonumber(field(workspace, "id"))
+        if workspaceId and pendingScrolling[workspaceId] then
+            restoringScrolling = true
+            pcall(restoreScrollingWorkspace, workspaceId)
+            restoringScrolling = false
+        end
+    end)
+    hl.on("monitor.focused", function(monitor)
+        if restoringScrolling or activeLayout() ~= "scrolling" then
+            return
+        end
+        local activeWorkspace = monitor and field(monitor, "active_workspace")
+        local workspaceId = activeWorkspace and tonumber(field(activeWorkspace, "id"))
+        if workspaceId and pendingScrolling[workspaceId] then
+            restoringScrolling = true
+            pcall(restoreScrollingWorkspace, workspaceId)
+            restoringScrolling = false
+        end
+    end)
 end
 
 local function moveFocusedWindow(direction)
@@ -598,9 +1243,7 @@ if type(hl.on) == "function" then
         local addr = field(window, "address")
         if addr then
             matched[addr] = nil
-            for _, saved in pairs(geometryMemory) do
-                saved[addr] = nil
-            end
+            floatingGeometry[addr] = nil
         end
     end)
 end
