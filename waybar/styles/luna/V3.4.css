@@ -21,7 +21,6 @@ window#waybar > box {
     border-radius: 8px;
     margin: 1px 8px 6px 8px;
     background-color: alpha(@background, 0.8);
-    box-shadow: 4px 4px 2px 1px alpha(black, 0.8);
 }
 
 #window {
@@ -152,7 +151,6 @@ tooltip {
  font-size: 10px;
  border: 2px solid alpha(@foreground, 0.64);
  border-radius: 8px;
- box-shadow: 1px 1px 3px 1px @background;
 }
 tooltip label {
     color: @foreground;

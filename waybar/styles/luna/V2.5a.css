@@ -23,7 +23,6 @@ window#waybar {
 #waybar > box {
   border-radius: 5px;
   background-color: @bg;
-  box-shadow: 0 0 2px 1px @ia1;
   margin: 2px 4px 4px 4px;
   min-height: 0px;
   transition-property: background-color;
@@ -43,7 +42,6 @@ window#waybar.empty #window {
 #left1 {
   color: @fg;
   background: @bg2;
-  box-shadow: 1px 1px 3px 0px @ia1;
   margin: 2px 4px 2px 4px;
   border-radius: 5px;
   padding: 0 6px;
@@ -52,7 +50,6 @@ window#waybar.empty #window {
 #left2 {
   color: @fg;
   background: @bg2;
-  box-shadow: 1px 1px 3px 0px @ia1;
   margin: 2px 4px 2px 4px;
   border-radius: 5px;
   padding: 0px;
@@ -61,7 +58,6 @@ window#waybar.empty #window {
  #left3 {
   color: @fg;
   background: @bg2;
-  box-shadow: 1px 1px 3px 0px @ia1;
   margin: 2px 4px 2px 4px;
   border-radius: 5px;
   padding: 0px;
@@ -71,7 +67,6 @@ window#waybar.empty #window {
 #right {
   color: @fg;
   background: @bg2;
-  box-shadow: 1px 1px 3px 0px @ia1;
   border-radius: 5px;
   margin: 2px 4px 2px 4px;
   padding: 0px;
@@ -80,7 +75,6 @@ window#waybar.empty #window {
 #right1 {
   color: @fg;
   background: @bg2;
-  box-shadow: 1px 1px 3px 0px @ia1;
   border-radius: 5px;
   margin: 2px 4px 2px 4px;
   padding: 0px;
@@ -89,7 +83,6 @@ window#waybar.empty #window {
 /* --- Workspaces --- */
 #workspaces {
   background-color: @bg2;
-  box-shadow: 1px 1px 3px 0px @ia1;
   margin: 2px 4px 2px 0px;
   border-radius: 5px;
 }
@@ -97,7 +90,6 @@ window#waybar.empty #window {
 #workspaces button {
   all: initial;
   min-width: 0;
-  box-shadow: inset 0 -3px transparent;
   color: @fg;
   background-color: @bg;
   padding: 0px 6px;

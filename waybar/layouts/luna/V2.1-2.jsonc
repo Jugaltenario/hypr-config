@@ -36,16 +36,22 @@
     "network"
   ],
   "hyprland/workspaces": {
-    "format": "{icon}",
-    "disable-scroll": true,
-    "all-outputs": true,
+    "on-click": "activate",
     "cursor": true,
+    "format": "{icon}",
     "format-icons": {
-      "active": "󰮯",
-      "default": "󰊠",
-      "empty": "󱙝"
+      "default": "󰝤",
+      "active": "",
+      "empty": "",
+      "focused": ""
     },
-    "persistent-workspaces": {"*": 6}
+    "persistent-workspaces": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [],
+      "5": []
+    }
   },
   "custom/luna": {
     "format": "󱎂",

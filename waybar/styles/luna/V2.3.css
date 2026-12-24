@@ -42,7 +42,6 @@ tooltip {
   border: 1px solid alpha(@foreground, 0.3);
   margin: 0px 8px 3px 8px;
   background-color: @background;
-  box-shadow: 0px 1px 3px @background;
 }
 
 #left2{
@@ -50,7 +49,6 @@ tooltip {
   border: 1px solid alpha(@foreground, 0.3);
   margin: 0px 8px 3px 8px;
   background-color: @background;
-  box-shadow: 0px 1px 3px @background;
 }
 
 #left3{
@@ -64,7 +62,6 @@ tooltip {
   border: 1px solid alpha(@foreground, 0.3);
   margin: 0px 8px 3px 8px;
   background-color: @background;
-  box-shadow: 0px 1px 3px @background;
  }
 
 .modules-right {
@@ -72,7 +69,6 @@ tooltip {
   border: 1px solid alpha(@foreground, 0.3);
   margin: 0px 8px 3px 8px;
   background-color: @background;
-  box-shadow: 0px 1px 3px @background;
 }
 
 
@@ -197,7 +193,6 @@ tooltip {
  background: @background;
  border: 1px solid alpha(@foreground, 0.8);
  border-radius: 8px;
- box-shadow: 1px 1px 3px 1px @background;
  font-size: 12px;
  
 }
@@ -235,7 +230,6 @@ tooltip label {
   border: 2px solid alpha(@foreground, 0.3);
   margin: 0px 8px 3px 8px;
   background-color: @background;
-  box-shadow: 0px 1px 3px @background;
   transition-property: background-color;
   transition-duration: .5s;
   animation: repeat;

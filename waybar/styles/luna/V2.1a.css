@@ -11,7 +11,6 @@
   
   border-radius: 0;
   border: none;
-  text-shadow: none;
   padding: 0;
 	min-height: 0;
   font-family: 'CaskaydiaCove Nerd Font Propo';
@@ -31,7 +30,6 @@
   padding: 0px 18px;
   color: @fg;
   background-color: @bg;
-  box-shadow: 0 1px 2px @background;
   border-radius: 12px;
   border: 2px solid @border-active;
   font-weight: 700;
@@ -49,7 +47,6 @@
   border: 2px solid @border-active;
   color: @fg;
   background-color: @bg;
-  box-shadow: 0 1px 2px @background;
 }
 
 #workspaces button {
@@ -110,7 +107,6 @@
   padding: 0px 18px;
   color: @fg;
   background-color: @bg;
-  box-shadow: 0 1px 2px @background;
   border-radius: 12px;
   border: 2px solid @border-active;
   font-weight: 700;

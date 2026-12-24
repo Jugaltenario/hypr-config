@@ -27,10 +27,6 @@ window#waybar  {
   border-radius: 5px;
   border: 4px ridge @grey;
   background-color: @bg;
-      box-shadow: 1px 1px 2px alpha(@background, 0.90),
-             2px 2px 4px alpha(@background, 0.60),
-             3px 3px 6px alpha(@background, 0.40),
-             4px 4px 8px alpha(@background, 0.20); 
 }
 
 window#waybar.empty #mpris {

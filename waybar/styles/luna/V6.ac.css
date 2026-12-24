@@ -14,14 +14,10 @@
   
   border-radius: 0;
   border: none;
-  text-shadow: none;
   padding: 0;
 	min-height: 0;
   font-family: 'CaskaydiaCove Nerd Font Propo';
-    text-shadow: 0 0 5px @surface, /* Soft inner glow */
-                 0 0 5px @surface, /* Brighter glow */
-                 0 0 5px @surface, /* Even brighter */
-                 0 0 5px @orange; /* Wider glow */
+     /* Wider glow */
 }
 
 #waybar  {
@@ -34,7 +30,6 @@
   margin: 2px 2px 2px 2px;
   padding-top: 1px;
   padding-bottom: 0px;
-  box-shadow: 0px 1px 2px @background;
   border-radius: 2px;
   font-weight: 700;
   font-size: 11px;
@@ -55,11 +50,9 @@
   padding: 0 4px;
   margin: 3px 10px;
   background-color: @bg;
-  box-shadow: 0 1px 3px alpha(@background, 0.40);
 }
 
 button {
-  box-shadow: inset 0 -3px transparent;
   border: none;
   border-radius: 0;
   transition: 0.3s ease-in-out;
@@ -72,7 +65,6 @@ button:hover {
 #workspaces button {
   all: initial;
   border: 1.5px solid @border-inactive_ws;
-  box-shadow: 0 1px 3px alpha(@background, 0.25);
   border-radius: 2px;
   padding: 0px;
   min-width: 25px;
@@ -88,21 +80,18 @@ button:hover {
     border: 1.5px solid @border-active_ws;
     opacity: 1.0;
     font-size: 12px;
-    box-shadow: 0 1px 3px alpha(@background, 0.25);
 }
 
 #workspaces button.empty {
   opacity: 0.15;
   font-size: 12px;
   color: @fg;
-  box-shadow: 0 1px 3px alpha(@background, 0.25);
 }
 
 #workspaces button.empty.active {
  font-size: 12px;
  color: @fg;
  opacity: 1.0;
- box-shadow: 0 1px 3px alpha(@background, 0.25);
 }
 
 #workspaces button.empty:hover,

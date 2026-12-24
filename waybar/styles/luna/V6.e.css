@@ -25,7 +25,6 @@ window#waybar  {
   border: 3px solid alpha(@foreground, 0.00);
   margin: 0px 8px 3px 8px;
   background-color: @background;
-  box-shadow: 1px 1px 3px 1px @background;
   transition-property: background-color;
   transition-duration: .5s;
 }

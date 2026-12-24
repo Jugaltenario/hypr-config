@@ -26,13 +26,11 @@ window#waybar  {
   border-right: 2px solid alpha(@foreground, 0.9);
   margin: 1px 8px 3px 8px;
   background-color: @background;
-  box-shadow: 1px 1px 3px 1px @background;
   transition-property: background-color;
   transition-duration: .5s;
 }
 
 #window {
-  text-shadow: 0px 0px 2px alpha(@foreground, 0.4);
 }
 
 #custom-luna {

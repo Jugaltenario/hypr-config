@@ -20,7 +20,6 @@ window#waybar  {
   margin: 0px 2px 0px 0px;
   border-right: 1px solid alpha(@foreground, 0.10);
   background-color: @background;
-  box-shadow: 0 1px 2px @background;
   transition-property: background-color;
   transition-duration: .5s;
   font-weight: bold;

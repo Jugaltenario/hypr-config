@@ -27,7 +27,6 @@ window#waybar  {
   border: 1px solid alpha(@foreground, 0.3);
   margin: 0px 8px 3px 8px;
   background-color: @background;
-  box-shadow: 1px 1px 3px 1px @background;
   transition-property: background-color;
   transition-duration: .5s;
 }
@@ -69,7 +68,6 @@ window#waybar.empty #window{
     transition: all 0.1s ease-in;
     opacity: 0.75;
     font-size: 14px;
-    box-shadow: 0 1px 2px alpha(@background, 0.75);
 }
 
 #workspaces button.active {
@@ -198,7 +196,6 @@ tooltip {
  background: @background;
  border: 1px solid alpha(@foreground, 0.3);
  border-radius: 8px;
- box-shadow: 1px 1px 3px 1px @background;
  font-size: 12px;
  
 }

@@ -17,9 +17,6 @@
 
 window#waybar > box {
   background-color: alpha(@background, 0.5);
-  box-shadow: 
-    0 0 0 1px alpha(@foreground, 0.15),
-    0 8px 20px alpha(@background, 0.25);
   border-radius: 24px;
   padding: 1px;
 }
@@ -194,7 +191,6 @@ tooltip {
  background: @background;
  border: 1px solid alpha(@foreground, 0.8);
  border-radius: 8px;
- box-shadow: 1px 1px 3px 1px @background;
  font-size: 12px;
  
 }

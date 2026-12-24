@@ -19,7 +19,6 @@ window#waybar {
   border-radius: 8px;
   margin: 0px 8px 4px 8px;
   background-color: @background;
-  box-shadow: 1px 1px 3px 1px @background;
   transition-property: background-color;
   transition-duration: .5s;
 }

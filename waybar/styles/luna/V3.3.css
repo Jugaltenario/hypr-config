@@ -19,7 +19,6 @@ window#waybar {
   border-radius: 3px;
   margin: 0px 8px 3px 8px;
   background-color: @background;
-  box-shadow: 1px 1px 3px 1px @background;
   transition-property: background-color;
   transition-duration: .5s;
   min-height: 25px;
@@ -178,7 +177,6 @@ tooltip {
  background: @background;
  border: 1px solid alpha(@foreground, 0.3);
  border-radius: 8px;
- box-shadow: 1px 1px 3px 1px @background;
  font-size: 12px;
 }
 tooltip label {

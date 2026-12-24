@@ -32,7 +32,6 @@ window#waybar.empty #window {
 
 .modules-center {
   background: @bg;
-  box-shadow: 1px 1px 3px 0px @ia1;
   margin: 4px 0px 8px 0px;
   border-radius: 2px;
   padding: 0px;
@@ -40,7 +39,6 @@ window#waybar.empty #window {
 
 #right {
   background: @bg;
-  box-shadow: 1px 1px 3px 0px @ia1;
   border-radius: 2px;
   margin: 4px 4px 8px 0px;
   padding: 0px;
@@ -48,7 +46,6 @@ window#waybar.empty #window {
 
 #right1 {
   background: @bg;
-  box-shadow: 1px 1px 3px 0px @ia1;
   border-radius: 2px;
   margin: 4px 4px 8px 0px;
   padding: 0px;
@@ -57,7 +54,6 @@ window#waybar.empty #window {
 #right2 {
   margin-right: 5px;
   background: @bg;
-  box-shadow: 1px 1px 3px 0px @ia1;
   border-radius: 2px;
   margin: 4px 4px 8px 4px;
   padding: 0px;
@@ -66,7 +62,6 @@ window#waybar.empty #window {
 /* --- Workspaces --- */
 #workspaces {
   background-color: @bg;
-  box-shadow: 1px 1px 3px 0px @ia1;
   margin: 4px 4px 8px 0px;
   border-radius: 2px;
 }
@@ -74,7 +69,6 @@ window#waybar.empty #window {
 #workspaces button {
   all: initial;
   min-width: 0;
-  box-shadow: inset 0 -3px transparent;
   color: @fg;
   background-color: @bg;
   padding: 1px 6px;
@@ -111,7 +105,6 @@ window#waybar.empty #window {
   font-size: 13px;
   border-radius: 2px;
   background-color: @bg;
-  box-shadow: 1px 1px 3px 0px @ia1;
   color: @fg;
   margin: 4px 4px 8px 4px;
 }
@@ -119,7 +112,6 @@ window#waybar.empty #window {
   padding: 0 5px;
   background: @bg;
   border-radius: 2px;
-  box-shadow: 1px 1px 3px 0px @ia1;
   margin: 4px 4px 8px 0px;
   color: @fg;
 }

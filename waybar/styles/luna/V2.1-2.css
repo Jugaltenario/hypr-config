@@ -5,7 +5,7 @@
   min-width: 0;
   font-family: "JetBrainsMono Nerd Font";
   font-weight: 700;
-  border-radius: 6px;
+  border-radius: 0;
   font-size: 12px;
 }
 
@@ -14,11 +14,10 @@ window#waybar { background: transparent; }
 .modules-left,
 .modules-right {
   background-color: @base;
-  border-radius: 26px;
+  border-radius: 0;
   margin: 0px 8px 3px 8px;
   padding: 2px 6px;
   border: 1px solid alpha(@text, 0.3);
-  box-shadow: 0px 1px 3px @background;
 }
 
 .modules-left > *,
@@ -26,43 +25,51 @@ window#waybar { background: transparent; }
 
 .modules-center {
   background-color: @base;
-  border-radius: 26px;
+  border-radius: 0;
   margin: 0px 8px 3px 8px;
   padding: 2px 8px;
   border: 1px solid alpha(@text, 0.3);
-  box-shadow: 0px 1px 3px @background;
 }
 
 /* Workspace buttons */
-#workspaces label {
-  font-size: 14px;
+#workspaces {
+  margin: 2px;
+  padding: 0px;
 }
 
 #workspaces button {
-  color: @foam;
-  padding: 0 8px;
-  margin: 0;
+  all: initial;
+  color: @fg;
+  background-color: @bg;
+  padding: 0 5px;
+  margin: 0px 2px;
+  border-radius: 2px;
+  border: 1.5px dashed @border;
+  opacity: 0.55;
 }
 
 #workspaces button.active {
-  color: @gold;
+  background: @bg;
+  color: @fg;
+  opacity: 1;
 }
 
 #workspaces button.empty {
-  color: @love;
+  color: @fg;
+  background: @bg;
+  opacity: 0.35;
 }
 
 #workspaces button.empty.active {
-  color: @muted;
+  color: @fg;
+  background-color: transparent;
+  opacity: 1;
 }
 
 #workspaces button:hover {
-  color: @text;
   background-color: transparent;
-}
-
-#workspaces button.urgent {
-  color: @love;
+  color: @fg;
+  opacity: 1;
 }
 
 /* Module spacing */
@@ -113,7 +120,7 @@ window#waybar { background: transparent; }
 
 .hidden { opacity: 0; }
 
-tooltip { background-color: @surface; border: 1px solid @highlightMed; border-radius: 4px; }
+tooltip { background-color: @surface; border: 1px solid @highlightMed; border-radius: 0; }
 tooltip label { color: @text; padding: 4px; }
 
 @keyframes blink-recording { to { color: transparent; } }

@@ -39,7 +39,6 @@ window#waybar.empty #window {
 
 .modules-center {
   background: @bg;
-  box-shadow: 1px 1px 3px 0px @ia1;
   margin: 1px 8px 2px 0px;
   border-radius: 2px;
   padding: 0px;
@@ -47,7 +46,6 @@ window#waybar.empty #window {
 
 .modules-right {
   background: @bg;
-  box-shadow: 1px 1px 3px 0px @ia1;
   border-radius: 2px;
   margin: 1px 8px 2px 0px;
   padding: 0px;
@@ -57,7 +55,6 @@ window#waybar.empty #window {
 /* --- Workspaces --- */
 #workspaces {
   background-color: @bg;
-  box-shadow: 1px 1px 3px 0px @ia1;
   margin: 1px 8px 2px 0px;
   border-radius: 2px;
 }
@@ -109,7 +106,6 @@ window#waybar.empty #window {
   padding: 0 5px;
   border-radius: 2px;
   background-color: @bg;
-  box-shadow: 1px 1px 3px 0px @ia1;
   color: @rd1;
   margin: 1px 8px 2px 0px;
 }
@@ -117,7 +113,6 @@ window#waybar.empty #window {
   padding: 0 5px;
   background: @bg;
   border-radius: 2px;
-  box-shadow: 1px 1px 3px 0px @ia1;
   margin: 1px 8px 2px 0px;
   color: @fg;
 }
@@ -162,7 +157,6 @@ window#waybar.empty #window {
   padding: 0 5px;
   background-color: @background;
   border-radius: 2px;
-  box-shadow: 1px 1px 3px 0px @ia1;
   margin: 1px 8px 2px 0px;
   color: @orange;
 }
@@ -175,7 +169,6 @@ tooltip {
   padding: 0 5px;
   background-color: @bg;
   border-radius: 2px;
-  box-shadow: 1px 1px 3px 0px @ia1;
   margin: 1px 8px 2px 0px;
   color: @fg;
 }

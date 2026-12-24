@@ -34,7 +34,6 @@ window#waybar.empty #window{
     border-radius: 8px;
     margin: 1px 4px 4px 4px;
     background-color: @background;
-    box-shadow: 0 2px 3px @background;
     transition-property: background-color;
     transition-duration: .5s;
 }
@@ -46,7 +45,6 @@ window#waybar.empty #window{
   margin: 4px 4px;
   border-radius: 8px;
   border: 2px solid @foreground;
-  box-shadow: 0 1px 2px alpha(@background, 0.50);
 }
 
 .modules-center {
@@ -54,7 +52,6 @@ window#waybar.empty #window{
   padding: 2px;
   border-radius: 8px;
   border: 2px solid @foreground;
-  box-shadow: 0 1px 2px alpha(@background, 0.50);
 }
 
 
@@ -64,7 +61,6 @@ window#waybar.empty #window{
   padding: 0 2px;
   border-radius: 8px;
   border: 2px solid @foreground;
-  box-shadow: 0 1px 2px alpha(@background, 0.50);
 }
 
 #workspaces {
@@ -72,7 +68,6 @@ window#waybar.empty #window{
     padding: 1px 0px 1px;
     border-radius: 10px;
     background-color: @foreground;
-    box-shadow: 0 1px 2px alpha(@background, 0.50);
     opacity: 0.95;
 }
 
@@ -81,7 +76,6 @@ window#waybar.empty #window{
     margin: 1px 2px 1px 2px;
     border-radius: 8px;
     background-color: @background;
-    box-shadow: 0 1px 2px alpha(@background, 0.50);
     color: @foreground;
     transition: all 0.3s ease-in-out;
     opacity: 0.6;
@@ -139,7 +133,6 @@ tooltip {
 #custom-luna {
   font-size: 15px;
   margin: 0 0 0 4.5px;
-  text-shadow: 0 1px 2px alpha(@background, 0.70);
 }
 
 #custom-expand-icon {
@@ -180,7 +173,6 @@ tooltip {
  font-size: 10px;
  border: 1px solid alpha(@foreground, 0.8);
  border-radius: 8px;
- box-shadow: 1px 1px 3px 1px @background;
  font-weight: lighter;
 }
 tooltip label {
