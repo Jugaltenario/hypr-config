@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Re-render the mechabar/Luna waybar palettes, the Ghostty theme and the Neovim
-# palette from the colours HyDE just wrote for the active theme.
+# Re-render the mechabar/Luna waybar palettes, the Ghostty theme and the editor
+# palettes (Neovim, VS Code, Doom Emacs) from the colours HyDE just wrote for
+# the active theme.
 set +u
 
 LIB_DIR="${LIB_DIR:-$HOME/.local/lib}"
@@ -44,6 +45,16 @@ python3 "$LIB_DIR/hyde/nvim-sync.py" \
     --theme-name "$theme_name" \
     --out "$HOME/.config/nvim/lua/luna-palette.lua" || true
 
+python3 "$LIB_DIR/hyde/vscode-sync.py" \
+    --theme-css "$theme_css" \
+    --theme-dir "$theme_dir" \
+    --theme-name "$theme_name" || true
+
+python3 "$LIB_DIR/hyde/doom-sync.py" \
+    --theme-css "$theme_css" \
+    --theme-dir "$theme_dir" \
+    --theme-name "$theme_name" || true
+
 python3 "$LIB_DIR/hyde/ghostty-sync.py" \
     --theme-dir "$theme_dir" \
     --theme-name "$theme_name" \
@@ -59,3 +70,9 @@ python3 "$LIB_DIR/hyde/btop-sync.py" \
 # Waybar re-reads style.css on SIGUSR2; ghostty reloads its config on SIGUSR2.
 pkill -SIGUSR2 -x waybar 2>/dev/null || true
 pkill -SIGUSR2 -x ghostty 2>/dev/null || true
+
+# If an Emacs daemon is running, pick up the regenerated Doom theme without a
+# restart (best effort; no daemon is perfectly fine).
+if command -v emacsclient >/dev/null 2>&1; then
+    timeout 2 emacsclient --eval "(progn (load-file \"$HOME/.config/doom/themes/hyde-theme.el\") (load-theme 'hyde t))" >/dev/null 2>&1 || true
+fi

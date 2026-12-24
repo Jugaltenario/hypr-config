@@ -106,6 +106,10 @@ Synth Wave · Tokyo Night
   blur profile keeps the bar opaque without touching the rest of the desktop.
 - **Theme engine** — 12 themes, wallbash-generated palettes for Waybar,
   Ghostty, GTK and rofi, plus `awww` for animated wallpapers.
+- **Editors** — Neovim, VS Code (`local.hyde-theme`) and Doom Emacs (`hyde`
+  custom theme) follow the active HyDE palette through `nvim-sync.py`,
+  `vscode-sync.py` and `doom-sync.py`, driven by `theme-apply.sh` on every
+  theme switch through the shared `theme_palette.py` builder.
 - **Notifications** — HyDE's swaync configuration, control centre, history and
   do-not-disturb, with no second notification daemon fighting for the bus.
 - **Ghostty** — padding, blur, a generated theme and a shader-driven animated
@@ -553,7 +557,8 @@ The manual steps below are exactly what it automates.
 
    ```bash
    grep -rl '/home/jp' ~/.config/hypr ~/.config/ghostty ~/.config/fish \
-     ~/.config/hyde ~/.local/share/hyde ~/.local/state/hyde 2>/dev/null |
+     ~/.config/hyde ~/.local/share/hyde ~/.local/state/hyde \
+     ~/.local/share/applications 2>/dev/null |
      xargs -r sed -i "s|/home/jp|$HOME|g"
    ```
 
@@ -698,7 +703,7 @@ git pull
 ```
 
 Then copy the changed files you want to keep, and re-run
-`hyde-shell theme.switch -s "<theme>"` if Waybar or Ghostty colours look stale.
+`hyde-shell theme.switch -s "<theme>"` if Waybar, Ghostty or editor colours look stale.
 
 The Ghostty cursor shader is vendored, so updates are deliberate: replace
 `ghostty/shaders/lantern-cursor-linux.glsl` with the upstream release, then

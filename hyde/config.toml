@@ -4,7 +4,7 @@
 
 # Wallpaper configuration.
 [wallpaper]
-custom_paths = ["/home/jp/Pictures/Wallpaper"]
+custom_paths = ["/home/jp/Pictures/Wallpapers", "/home/jp/Pictures/Wallpaper"]
 # awww (swww fork) renders animated GIF/WebP wallpapers; hyprpaper cannot.
 backend = "awww"
 

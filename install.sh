@@ -877,7 +877,8 @@ verify() {
         "$HOME/.local/bin/luna-launch-bluetooth" "$HOME/.local/bin/luna-capture-screenrecording" \
         "$CONFIG_HOME/hyde/config.toml" "$CONFIG_HOME/hyde/scripts/theme-apply.sh" \
         "$HOME/.local/lib/hyde/nvim-sync.py" "$HOME/.local/lib/hyde/mechabar-sync.py" \
-        "$HOME/.local/lib/hyde/luna-sync.py" \
+        "$HOME/.local/lib/hyde/luna-sync.py" "$HOME/.local/lib/hyde/theme_palette.py" \
+        "$HOME/.local/lib/hyde/vscode-sync.py" "$HOME/.local/lib/hyde/doom-sync.py" \
         "$DATA_HOME/hyde/env-theme" "$STATE_HOME/hyde/staterc" \
         "$CONFIG_HOME/waybar/config.jsonc" "$CONFIG_HOME/hypr/hyprland.lua"; do
         [[ -e $f ]] || warn "expected file missing: $f"
@@ -893,7 +894,7 @@ verify() {
     done < <(find "$CONFIG_HOME/waybar/scripts" -type f -print0 2>/dev/null)
 
     # Catch stale hardcoded paths from source configs.
-    if grep -rl -- '/home/jp' "$CONFIG_HOME/hypr" "$CONFIG_HOME/waybar" "$CONFIG_HOME/hyde" "$DATA_HOME/applications" "$STATE_HOME/hyde" >/dev/null 2>&1; then
+    if grep -rl -- '/home/jp' "$CONFIG_HOME/hypr" "$CONFIG_HOME/waybar" "$CONFIG_HOME/hyde" "$CONFIG_HOME/ghostty" "$CONFIG_HOME/fish" "$DATA_HOME/applications" "$STATE_HOME/hyde" >/dev/null 2>&1; then
         warn "found leftover /home/jp paths in deployed config"
     else
         ok "no leftover /home/jp paths in deployed config"
@@ -979,8 +980,8 @@ summary() {
         ~/Pictures/Wallpaper/me.jpeg
    4. Rebuild the overview plugin after every Hyprland upgrade:
         ~/.config/hypr/scripts/install-scrolloverview
-   5. For Neovim theme sync, use a LazyVim config that loads
-        ~/.config/nvim/lua/plugins/theme.lua (repo bridge is installed).
+   5. Neovim, VS Code and Doom Emacs palettes are synced on each theme switch
+        via ~/.local/lib/hyde/*-sync.py (wired through theme-apply.sh).
    6. Press SUPER + / for the keybind cheat sheet.
 
 EOF
